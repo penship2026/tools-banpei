@@ -23,6 +23,12 @@
   html[data-theme="brick"]{--accent:#8C4A3C;--accent-soft:#F3E7E3;--accent-ink:#743A2E}
   html[data-theme="plum"]{--accent:#5A4374;--accent-soft:#EEE8F4;--accent-ink:#4A3660}
   html[data-theme="stone"]{--accent:#3F3F3C;--accent-soft:#ECEBE8;--accent-ink:#31312F}
+  html[data-theme="grass"]{--accent:#4C8A3E;--accent-soft:#E9F2E3;--accent-ink:#3D7032}
+  html[data-theme="sky"]{--accent:#2E7FA3;--accent-soft:#E3F0F6;--accent-ink:#256A88}
+  html[data-theme="orange"]{--accent:#C0661F;--accent-soft:#F8EEE2;--accent-ink:#A2561A}
+  html[data-theme="sakura"]{--accent:#B65B7B;--accent-soft:#F8E8EE;--accent-ink:#9C4A66}
+  html[data-font="serif"] *{font-family:"Noto Serif SC","Songti SC",Songti,serif !important}
+  html[data-font="kai"] *{font-family:"Kaiti SC","STKaiti",KaiTi,"Kaiti TC","Noto Serif SC",serif !important}
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
   body{
@@ -323,12 +329,12 @@
   .seg button{flex:1;border:none;background:none;font-family:inherit;font-size:13.5px;color:var(--sub);
     padding:9px 4px;border-radius:9px;cursor:pointer;transition:.14s}
   .seg button.on{background:#fff;color:var(--ink);font-weight:500;box-shadow:0 1px 3px rgba(31,29,26,.08)}
-  .swatches{display:flex;gap:14px}
+  .swatches{display:grid;grid-template-columns:repeat(5,36px);gap:12px 14px}
   .swatches button{width:36px;height:36px;border-radius:50%;border:2px solid transparent;background:var(--sw);
     cursor:pointer;padding:0;position:relative;transition:.14s}
   .swatches button.on{border-color:var(--ink);transform:scale(1.04)}
-  .logopick{display:flex;gap:8px}
-  .logopick button{flex:1;background:none;border:1px solid transparent;border-radius:12px;padding:9px 4px 7px;
+  .logopick{display:flex;flex-wrap:wrap;gap:6px}
+  .logopick button{flex:0 0 calc(25% - 5px);background:none;border:1px solid transparent;border-radius:12px;padding:9px 4px 7px;
     cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-family:inherit;transition:.14s}
   .logopick button svg{width:30px;height:30px;display:block;color:var(--accent)}
   .logopick button i{font-style:normal;font-size:10.5px;color:var(--sub)}
@@ -690,6 +696,18 @@
           <button data-theme="brick" style="--sw:#8C4A3C" title="赭红"></button>
           <button data-theme="plum" style="--sw:#5A4374" title="紫檀"></button>
           <button data-theme="stone" style="--sw:#3F3F3C" title="石墨"></button>
+          <button data-theme="grass" style="--sw:#4C8A3E" title="青草"></button>
+          <button data-theme="sky" style="--sw:#2E7FA3" title="天青"></button>
+          <button data-theme="orange" style="--sw:#C0661F" title="蜜橙"></button>
+          <button data-theme="sakura" style="--sw:#B65B7B" title="樱粉"></button>
+        </div>
+      </div>
+      <div class="set-row">
+        <div class="set-lb">字体</div>
+        <div class="seg" id="fontSeg">
+          <button data-font="sans">黑体</button>
+          <button data-font="serif">宋体</button>
+          <button data-font="kai">楷体</button>
         </div>
       </div>
       <div class="set-row">
@@ -1572,7 +1590,7 @@ function resetPlan(pi){
 }
 /* ========== 显示设置（字号 / 主题色） ========== */
 const PREF_KEY = 'banpei.prefs.v1';
-let prefs = {fs: 1.1, theme: 'green', logo: 'seat'};
+let prefs = {fs: 1.1, theme: 'green', logo: 'seat', font: 'sans'};
 
 /* 品牌标识候选：同一套几何，纯 SVG 内联，跟随主题色 */
 const LOGO_DEFS = {
@@ -1591,10 +1609,23 @@ const LOGO_DEFS = {
   seal: {label: '印章', inner:
     '<text x="20" y="28.4" text-anchor="middle" font-family="Noto Serif SC,serif" font-size="23"'
     + ' font-weight="700" fill="#fff">配</text>'},
+  book: {label: '书本', inner:
+    '<path d="M20 13.6c-2.9-1.7-6.2-2.4-9.7-2.4v15c3.5 0 6.8.7 9.7 2.4 2.9-1.7 6.2-2.4 9.7-2.4v-15c-3.5 0-6.8.7-9.7 2.4z" fill="#fff"/>'
+    + '<path d="M20 13.6v15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>'},
+  flag: {label: '班旗', inner:
+    '<path d="M14.6 10.5v19" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>'
+    + '<path d="M17 12h11.6l-2.9 4.2 2.9 4.2H17z" fill="#fff"/>'},
+  star: {label: '星芒', inner:
+    '<path d="M20 11c.9 5.6 3.4 8.1 9 9-5.6.9-8.1 3.4-9 9-.9-5.6-3.4-8.1-9-9 5.6-.9 8.1-3.4 9-9z" fill="#fff"/>'},
+  pencil: {label: '铅笔', inner:
+    '<g transform="rotate(-45 20 20)">'
+    + '<rect x="17.3" y="8.2" width="5.4" height="14" rx="1.3" fill="#fff"/>'
+    + '<path d="M17.3 22.2h5.4L20 28.2z" fill="#fff" opacity=".55"/>'
+    + '<rect x="17.3" y="8.2" width="5.4" height="3.2" rx="1.3" fill="#fff" opacity=".5"/></g>'},
   fit: {label: '咬合', inner:
-    '<rect x="11.4" y="11.4" width="13" height="13" rx="4" fill="#fff" opacity=".92" transform="rotate(-12 17.9 17.9)"/>'
-    + '<rect x="15.6" y="15.6" width="13" height="13" rx="4" fill="none" stroke="#fff" stroke-width="2.4"'
-    + ' opacity=".85" transform="rotate(-12 22.1 22.1)"/>'}
+    '<rect x="9.6" y="9.6" width="12.6" height="12.6" rx="3.4" fill="#fff"/>'
+    + '<rect x="17.8" y="17.8" width="12.6" height="12.6" rx="3.4" fill="none" stroke="#fff" stroke-width="2.3"'
+    + ' opacity=".8"/>'}
 };
 function logoMarkup(key, cls){
   const d = LOGO_DEFS[key] || LOGO_DEFS.seat;
@@ -1617,6 +1648,7 @@ function loadPrefs(){
       if(p && typeof p.fs === 'number') prefs.fs = p.fs;
       if(p && p.theme) prefs.theme = p.theme;
       if(p && p.logo && LOGO_DEFS[p.logo]) prefs.logo = p.logo;
+      if(p && p.font) prefs.font = p.font;
     }
   }catch(e){}
 }
@@ -1624,6 +1656,10 @@ function applyPrefs(){
   document.body.style.zoom = prefs.fs;
   if(prefs.theme === 'green') document.documentElement.removeAttribute('data-theme');
   else document.documentElement.setAttribute('data-theme', prefs.theme);
+  if(prefs.font === 'sans') document.documentElement.removeAttribute('data-font');
+  else document.documentElement.setAttribute('data-font', prefs.font);
+  const fts = document.getElementById('fontSeg');
+  if(fts) Array.prototype.forEach.call(fts.children, b=>b.classList.toggle('on', b.dataset.font === prefs.font));
   const fsg = document.getElementById('fsSeg'), ths = document.getElementById('themeSw');
   if(fsg) Array.prototype.forEach.call(fsg.children, b=>b.classList.toggle('on', Number(b.dataset.fs) === prefs.fs));
   if(ths) Array.prototype.forEach.call(ths.children, b=>b.classList.toggle('on', b.dataset.theme === prefs.theme));
@@ -1647,6 +1683,10 @@ document.getElementById('logoPick').innerHTML = Object.keys(LOGO_DEFS).map(k=>
 document.getElementById('logoPick').addEventListener('click', (e)=>{
   const b = e.target.closest('[data-logo]'); if(!b) return;
   prefs.logo = b.dataset.logo; savePrefs();
+});
+document.getElementById('fontSeg').addEventListener('click', (e)=>{
+  const b = e.target.closest('[data-font]'); if(!b) return;
+  prefs.font = b.dataset.font; savePrefs();
 });
 document.getElementById('fsSeg').addEventListener('click', (e)=>{
   const b = e.target.closest('[data-fs]'); if(!b) return;
