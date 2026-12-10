@@ -724,10 +724,10 @@
         <div class="set-lb">站点信息</div>
         <div class="set-2col">
           <input class="set-inp" id="pSiteName" maxlength="6" placeholder="中文名，如 班配">
-          <input class="set-inp" id="pSiteEn" maxlength="14" placeholder="拼音，如 BANPEI">
+          <input class="set-inp" id="pSiteEn" maxlength="14" placeholder="拼音，可留空">
         </div>
         <div class="set-1col">
-          <input class="set-inp" id="pSiteTag" maxlength="18" placeholder="标语，如 看人，再排位（电脑端显示）">
+          <input class="set-inp" id="pSiteTag" maxlength="18" placeholder="标语，可留空（电脑端显示）">
         </div>
       </div>
       <div class="set-row">
@@ -1725,10 +1725,15 @@ function applyPrefs(){
   else document.documentElement.setAttribute('data-font', prefs.font);
   const sn = document.getElementById('siteName'), se = document.getElementById('siteEn'), st = document.getElementById('siteTag');
   if(sn) sn.textContent = prefs.site || '班配';
-  if(se) se.textContent = prefs.en || 'BANPEI';
+  if(se){
+    const en = String(prefs.en || '').trim();
+    se.textContent = en;
+    se.style.display = en ? '' : 'none';
+  }
   if(st){
-    st.textContent = prefs.tag || '';
-    st.style.display = prefs.tag ? '' : 'none';
+    const tg = String(prefs.tag || '').trim();
+    st.textContent = tg;
+    st.style.display = tg ? '' : 'none';
   }
   const br = document.querySelector('header .brand');
   if(br) br.title = (prefs.site || '班配') + ' ' + (prefs.en || '');
@@ -1770,11 +1775,11 @@ const bindSetInput = (id, key, transform)=>{
   });
 };
 bindSetInput('pSiteName', 'site');
-bindSetInput('pSiteEn', 'en', v=>v.toUpperCase());
+bindSetInput('pSiteEn', 'en', v=>v.toUpperCase().replace(/^\s+/,''));
 document.getElementById('pSiteEn').addEventListener('blur', function(){
   this.value = (prefs.en || '').toUpperCase();
 });
-bindSetInput('pSiteTag', 'tag');
+bindSetInput('pSiteTag', 'tag', v=>v.replace(/^\s+/,''));
 bindSetInput('pGlyph', 'glyph');
 document.getElementById('setReset').addEventListener('click', ()=>{
   prefs = JSON.parse(JSON.stringify(PREF_DEFAULT));
