@@ -333,6 +333,13 @@
   .swatches button{width:36px;height:36px;border-radius:50%;border:2px solid transparent;background:var(--sw);
     cursor:pointer;padding:0;position:relative;transition:.14s}
   .swatches button.on{border-color:var(--ink);transform:scale(1.04)}
+  .impbox{margin:14px 0 4px;padding:14px 16px;border:1px dashed #DED6C8;border-radius:14px;background:#FBF9F5}
+  .impbox .imp-t{font-size:13.5px;font-weight:500;color:var(--ink)}
+  .impbox .imp-d{font-size:11.5px;color:var(--sub);line-height:1.6;margin:4px 0 10px}
+  .impbox .imp-acts{display:flex;gap:8px;flex-wrap:wrap}
+  .impbox .filebtn,.impbox .copybtn{margin:0;flex:1 1 140px;text-align:center;padding:9px 10px;border-radius:10px;
+    border:1px solid var(--line);background:#fff;color:var(--ink);font-size:12.5px;cursor:pointer;font-family:inherit}
+  .impbox .filebtn:hover,.impbox .copybtn:hover{border-color:#C9BFAE}
   .logopick{display:flex;flex-wrap:wrap;gap:6px}
   .logopick button{flex:0 0 calc(25% - 5px);background:none;border:1px solid transparent;border-radius:12px;padding:9px 4px 7px;
     cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-family:inherit;transition:.14s}
@@ -621,6 +628,15 @@
         </div>
       </div>
 
+      <div class="impbox">
+        <div class="imp-t">手里有之前导出的备份？</div>
+        <div class="imp-d">导入 .json 备份，名单、班委、分组会一起回来，不用重新录一遍。</div>
+        <div class="imp-acts">
+          <label class="filebtn">选择备份文件<input type="file" id="cImpFile" accept=".json,application/json,text/plain" hidden></label>
+          <button class="copybtn" id="cImpPaste">粘贴备份文本</button>
+        </div>
+      </div>
+
       <button class="btn" id="cGo">生成全班报告</button>
       <div class="btn-row">
         <button class="btn ghost" id="cDemo">载入示例名单</button>
@@ -675,6 +691,16 @@
   </main>
   <div class="toast" id="toast"></div>
   <!-- ============ 底部选择抽屉 ============ -->
+  <div class="sheet-mask" id="impMask">
+    <div class="sheet-panel">
+      <div class="sheet-hd"><span>从备份导入</span><button id="impClose">关闭</button></div>
+      <div class="sheet-sub">把备份文件里的内容整段粘进来，会自动建一个班。</div>
+      <div class="field" style="margin-bottom:12px">
+        <textarea id="impText" rows="4" placeholder='{"v":2,"name":"初二（4）班","members":[{"name":"王梓涵","m":3,"d":21}]}'></textarea>
+      </div>
+      <button class="btn" id="impGo">导入并创建班级</button>
+    </div>
+  </div>
   <div class="sheet-mask" id="setMask">
     <div class="sheet-panel">
       <div class="sheet-hd"><span>显示设置</span><button id="setClose">关闭</button></div>
@@ -2243,6 +2269,31 @@ function importBackup(raw){
   toast(head + '（' + members.length + ' 人）');
   return true;
 }
+/* 建班页：直接从备份创建班级 */
+document.getElementById('cImpPaste').onclick = ()=>{
+  document.getElementById('impText').value = '';
+  document.getElementById('impMask').classList.add('on');
+};
+document.getElementById('impClose').onclick = ()=>document.getElementById('impMask').classList.remove('on');
+document.getElementById('impMask').addEventListener('click', (e)=>{
+  if(e.target.id === 'impMask') e.currentTarget.classList.remove('on');
+});
+document.getElementById('impGo').onclick = ()=>{
+  const ok = importBackup(document.getElementById('impText').value);
+  if(ok) document.getElementById('impMask').classList.remove('on');
+};
+document.getElementById('cImpFile').onchange = (e)=>{
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+  const rd = new FileReader();
+  rd.onload = ()=>{
+    const ok = importBackup(String(rd.result || ''));
+    if(ok) document.getElementById('impMask').classList.remove('on');
+    e.target.value = '';
+  };
+  rd.onerror = ()=>{ toast('这个文件读不出来，换一个试试'); e.target.value = ''; };
+  rd.readAsText(f, 'utf-8');
+};
 document.getElementById('eImportGo').onclick = ()=>{
   importBackup(document.getElementById('eImport').value);
 };
