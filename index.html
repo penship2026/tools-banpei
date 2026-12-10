@@ -327,6 +327,13 @@
   .swatches button{width:36px;height:36px;border-radius:50%;border:2px solid transparent;background:var(--sw);
     cursor:pointer;padding:0;position:relative;transition:.14s}
   .swatches button.on{border-color:var(--ink);transform:scale(1.04)}
+  .logopick{display:flex;gap:8px}
+  .logopick button{flex:1;background:none;border:1px solid transparent;border-radius:12px;padding:9px 4px 7px;
+    cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font-family:inherit;transition:.14s}
+  .logopick button svg{width:30px;height:30px;display:block;color:var(--accent)}
+  .logopick button i{font-style:normal;font-size:10.5px;color:var(--sub)}
+  .logopick button.on{border-color:var(--line);background:#FBF9F5}
+  .logopick button.on i{color:var(--ink)}
   .set-tip{font-size:11.5px;color:#9A9288;line-height:1.6;margin-top:14px}
   .pick-item{display:flex;justify-content:space-between;align-items:center;width:100%;background:#fff;
     border:1px solid var(--line);border-radius:12px;padding:12px 13px;margin-bottom:8px;font-family:inherit;
@@ -471,13 +478,7 @@
   <header>
     <div class="back" id="backBtn">‹</div>
     <div class="brand" title="班配 BANPEI">
-      <svg class="lg" viewBox="0 0 40 40" aria-hidden="true">
-        <rect width="40" height="40" rx="12" fill="currentColor"/>
-        <circle cx="14" cy="14" r="3.4" fill="#fff"/>
-        <path d="M8.2 28.6c0-4.2 2.6-6.9 5.8-6.9s5.8 2.7 5.8 6.9c0 .8-.5 1.4-1.3 1.4H9.5c-.8 0-1.3-.6-1.3-1.4z" fill="#fff"/>
-        <circle cx="26" cy="14" r="3.4" fill="#fff" opacity=".55"/>
-        <path d="M20.2 28.6c0-4.2 2.6-6.9 5.8-6.9s5.8 2.7 5.8 6.9c0 .8-.5 1.4-1.3 1.4h-9c-.8 0-1.3-.6-1.3-1.4z" fill="#fff" opacity=".55"/>
-      </svg>
+      <svg class="lg" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="12" fill="currentColor"/><rect x="7.6" y="11" width="7" height="7" rx="2.2" fill="#fff" opacity=".32"/><rect x="16.5" y="11" width="7" height="7" rx="2.2" fill="#fff" opacity=".32"/><rect x="25.4" y="11" width="7" height="7" rx="2.2" fill="#fff" opacity=".32"/><rect x="7.6" y="21.6" width="7" height="7" rx="2.2" fill="#fff" opacity=".32"/><rect x="16.5" y="21.6" width="7" height="7" rx="2.2" fill="#fff" opacity=".32"/><rect x="25.4" y="21.6" width="7" height="7" rx="2.2" fill="#fff"/></svg>
       <span class="wm"><b>班配</b><i>BANPEI</i></span>
       <span class="tg">看人，再排位</span>
     </div>
@@ -690,6 +691,10 @@
           <button data-theme="plum" style="--sw:#5A4374" title="紫檀"></button>
           <button data-theme="stone" style="--sw:#3F3F3C" title="石墨"></button>
         </div>
+      </div>
+      <div class="set-row">
+        <div class="set-lb">品牌标识</div>
+        <div class="logopick" id="logoPick"></div>
       </div>
       <div class="set-tip">字号调到「特大」时，宽表格（关系矩阵）可以左右滑动查看。</div>
     </div>
@@ -1567,7 +1572,43 @@ function resetPlan(pi){
 }
 /* ========== 显示设置（字号 / 主题色） ========== */
 const PREF_KEY = 'banpei.prefs.v1';
-let prefs = {fs: 1.1, theme: 'green'};
+let prefs = {fs: 1.1, theme: 'green', logo: 'seat'};
+
+/* 品牌标识候选：同一套几何，纯 SVG 内联，跟随主题色 */
+const LOGO_DEFS = {
+  seat: {label: '座位', inner:
+    '<rect x="7.6" y="11" width="7" height="7" rx="2.2" fill="#fff" opacity=".32"/>'
+    + '<rect x="16.5" y="11" width="7" height="7" rx="2.2" fill="#fff" opacity=".32"/>'
+    + '<rect x="25.4" y="11" width="7" height="7" rx="2.2" fill="#fff" opacity=".32"/>'
+    + '<rect x="7.6" y="21.6" width="7" height="7" rx="2.2" fill="#fff" opacity=".32"/>'
+    + '<rect x="16.5" y="21.6" width="7" height="7" rx="2.2" fill="#fff" opacity=".32"/>'
+    + '<rect x="25.4" y="21.6" width="7" height="7" rx="2.2" fill="#fff"/>'},
+  pair: {label: '配对', inner:
+    '<rect x="8.2" y="8.2" width="10.6" height="10.6" rx="3" fill="#fff"/>'
+    + '<rect x="21.2" y="8.2" width="10.6" height="10.6" rx="3" fill="#fff" opacity=".30"/>'
+    + '<rect x="8.2" y="21.2" width="10.6" height="10.6" rx="3" fill="#fff" opacity=".30"/>'
+    + '<rect x="21.2" y="21.2" width="10.6" height="10.6" rx="3" fill="#fff"/>'},
+  seal: {label: '印章', inner:
+    '<text x="20" y="28.4" text-anchor="middle" font-family="Noto Serif SC,serif" font-size="23"'
+    + ' font-weight="700" fill="#fff">配</text>'},
+  fit: {label: '咬合', inner:
+    '<rect x="11.4" y="11.4" width="13" height="13" rx="4" fill="#fff" opacity=".92" transform="rotate(-12 17.9 17.9)"/>'
+    + '<rect x="15.6" y="15.6" width="13" height="13" rx="4" fill="none" stroke="#fff" stroke-width="2.4"'
+    + ' opacity=".85" transform="rotate(-12 22.1 22.1)"/>'}
+};
+function logoMarkup(key, cls){
+  const d = LOGO_DEFS[key] || LOGO_DEFS.seat;
+  return '<svg class="' + cls + '" viewBox="0 0 40 40" aria-hidden="true">'
+    + '<rect width="40" height="40" rx="12" fill="currentColor"/>' + d.inner + '</svg>';
+}
+function paintLogo(){
+  const lg = document.querySelector('header .brand .lg');
+  if(!lg) return;
+  const d = LOGO_DEFS[prefs.logo] || LOGO_DEFS.seat;
+  lg.innerHTML = '<rect width="40" height="40" rx="12" fill="currentColor"/>' + d.inner;
+  const box = document.getElementById('logoPick');
+  if(box) Array.prototype.forEach.call(box.children, b=>b.classList.toggle('on', b.dataset.logo === prefs.logo));
+}
 function loadPrefs(){
   try{
     const raw = localStorage.getItem(PREF_KEY);
@@ -1575,6 +1616,7 @@ function loadPrefs(){
       const p = JSON.parse(raw);
       if(p && typeof p.fs === 'number') prefs.fs = p.fs;
       if(p && p.theme) prefs.theme = p.theme;
+      if(p && p.logo && LOGO_DEFS[p.logo]) prefs.logo = p.logo;
     }
   }catch(e){}
 }
@@ -1585,6 +1627,7 @@ function applyPrefs(){
   const fsg = document.getElementById('fsSeg'), ths = document.getElementById('themeSw');
   if(fsg) Array.prototype.forEach.call(fsg.children, b=>b.classList.toggle('on', Number(b.dataset.fs) === prefs.fs));
   if(ths) Array.prototype.forEach.call(ths.children, b=>b.classList.toggle('on', b.dataset.theme === prefs.theme));
+  paintLogo();
 }
 function savePrefs(){
   try{ localStorage.setItem(PREF_KEY, JSON.stringify(prefs)); }catch(e){}
@@ -1597,6 +1640,14 @@ document.getElementById('mark').addEventListener('click', ()=>{
 });
 document.getElementById('setClose').addEventListener('click', ()=>document.getElementById('setMask').classList.remove('on'));
 document.getElementById('setMask').addEventListener('click', (e)=>{ if(e.target.id === 'setMask') e.currentTarget.classList.remove('on'); });
+document.getElementById('logoPick').innerHTML = Object.keys(LOGO_DEFS).map(k=>
+  '<button data-logo="' + k + '" title="' + LOGO_DEFS[k].label + '">'
+  + logoMarkup(k, '') + '<i>' + LOGO_DEFS[k].label + '</i></button>'
+).join('');
+document.getElementById('logoPick').addEventListener('click', (e)=>{
+  const b = e.target.closest('[data-logo]'); if(!b) return;
+  prefs.logo = b.dataset.logo; savePrefs();
+});
 document.getElementById('fsSeg').addEventListener('click', (e)=>{
   const b = e.target.closest('[data-fs]'); if(!b) return;
   prefs.fs = Number(b.dataset.fs); savePrefs();
