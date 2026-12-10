@@ -1,0 +1,2329 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>班配 · 班级性格搭配助手</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@500;700;900&display=swap">
+<style>
+  :root{
+    --bg:#F7F5F1;
+    --card:#FFFFFF;
+    --ink:#1F1D1A;
+    --sub:#726B63;
+    --line:#E9E3D9;
+    --accent:#2C5F53;
+    --accent-soft:#E6EFEB;
+    --good:#4C8C6B;
+    --mid:#C99733;
+    --bad:#B8513F;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    background:#E9E5DD;color:var(--ink);
+    -webkit-font-smoothing:antialiased;
+    line-height:1.65;
+  }
+  .phone{
+    max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);
+    box-shadow:0 10px 40px rgba(31,29,26,.10);
+    position:relative;overflow:hidden;
+  }
+  header{
+    position:sticky;top:0;z-index:20;background:rgba(247,245,241,.92);
+    backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
+    display:flex;align-items:center;gap:10px;padding:12px 18px;
+  }
+  header .back{
+    width:28px;height:28px;border-radius:9px;border:1px solid var(--line);background:#fff;
+    display:none;align-items:center;justify-content:center;font-size:15px;color:var(--ink);cursor:pointer;flex:0 0 auto;
+  }
+  header .back.on{display:flex}
+  header .brand{font-family:"Noto Serif SC",serif;font-weight:700;font-size:15px;letter-spacing:.06em}
+  header .brand span{color:var(--sub);font-weight:500;font-size:11px;letter-spacing:.16em;margin-left:8px}
+  header .mark{margin-left:auto;font-size:11px;color:var(--sub);border:1px solid var(--line);border-radius:99px;padding:2px 9px;background:#fff}
+
+  main{padding:20px 18px 44px}
+  .view{display:none;animation:fade .22s ease}
+  .view.on{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  h1{font-family:"Noto Serif SC",serif;font-size:29px;line-height:1.32;margin:14px 0 10px;font-weight:900;letter-spacing:.01em}
+  h2{font-family:"Noto Serif SC",serif;font-size:21px;margin:0 0 6px;font-weight:700}
+  h3{font-size:13px;margin:0 0 10px;font-weight:500;color:var(--sub);letter-spacing:.06em}
+  p{margin:0 0 12px;font-size:14px;color:var(--sub)}
+  .lead{font-size:14.5px;color:#4A4540;line-height:1.8}
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:0 0 12px}
+  .card.tight{padding:14px}
+
+  .entry{
+    display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);
+    border-radius:18px;padding:16px;margin-bottom:12px;cursor:pointer;transition:.16s;
+  }
+  .entry:active{transform:scale(.985);background:#FCFAF7}
+  .entry .dot{width:38px;height:38px;border-radius:12px;background:var(--accent-soft);color:var(--accent);
+    display:flex;align-items:center;justify-content:center;font-family:"Noto Serif SC",serif;font-weight:700;font-size:15px;flex:0 0 auto}
+  .entry .t{font-size:15px;font-weight:500}
+  .entry .s{font-size:12.5px;color:var(--sub);margin-top:2px}
+  .entry .arr{margin-left:auto;color:#C4BCB1;font-size:16px}
+
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:12.5px;color:var(--sub);margin-bottom:6px;letter-spacing:.04em}
+  input[type=text],textarea{
+    width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px 13px;
+    font-size:15px;color:var(--ink);font-family:inherit;outline:none;transition:.16s;
+  }
+  input[type=text]:focus,textarea:focus{border-color:#9FBEAF;box-shadow:0 0 0 3px rgba(44,95,83,.08)}
+  textarea{min-height:132px;resize:vertical;line-height:1.7;font-size:14px}
+  .hint{font-size:12px;color:#948C82;margin-top:6px;line-height:1.6}
+
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;width:100%;
+    background:var(--accent);color:#fff;border:none;border-radius:14px;padding:14px;
+    font-size:15px;font-weight:500;font-family:inherit;cursor:pointer;transition:.16s;letter-spacing:.04em;
+  }
+  .btn:active{transform:scale(.985);background:#244E44}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+  .btn.ghost:active{background:#F6F2EB}
+  .btn-row{display:flex;gap:10px;margin-top:12px}
+
+/* 单人卡 */
+  .badge{display:inline-flex;align-items:center;gap:6px;font-size:12px;border-radius:99px;padding:4px 11px;margin:0 6px 6px 0}
+  .b-act{background:linear-gradient(135deg,#FCE8D6,#F5CFB2);color:#A14A1E}
+  .b-ord{background:linear-gradient(135deg,#F0E9D5,#DED1B2);color:#6B5A30}
+  .b-thk{background:linear-gradient(135deg,#E6F1EF,#C2DCD9);color:#28594F}
+  .b-emp{background:linear-gradient(135deg,#DDE7F9,#B7C8EC);color:#2E4880}
+  .type-name{font-family:"Noto Serif SC",serif;font-size:26px;font-weight:900;margin:10px 0 4px}
+  .type-desc{font-size:14px;color:#4A4540;line-height:1.8}
+  .adv{display:flex;gap:10px;padding:11px 0;border-top:1px dashed var(--line);font-size:14px;line-height:1.72}
+  .adv .n{color:var(--accent);font-weight:700;font-family:"Noto Serif SC",serif;flex:0 0 18px}
+  .note{background:#FBF8F2;border:1px solid #EFE7D8;border-radius:12px;padding:12px 13px;font-size:13.5px;color:#6B5C42;line-height:1.7}
+  .kv{display:flex;gap:12px;font-size:13.5px;padding:8px 0;border-bottom:1px solid #F1ECE3}
+  .kv:last-child{border-bottom:none}
+  .kv .k{color:var(--sub);flex:0 0 76px}
+  .kv .v{color:var(--ink);flex:1}
+
+  /* 融洽度 */
+  .score-wrap{display:flex;align-items:center;gap:16px}
+  .ring{width:98px;height:98px;flex:0 0 auto;position:relative}
+  .ring svg{transform:rotate(-90deg)}
+  .ring .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .ring .num b{font-family:"Noto Serif SC",serif;font-size:27px;line-height:1}
+  .ring .num i{font-style:normal;font-size:10px;color:var(--sub);letter-spacing:.1em;margin-top:3px}
+  .verdict{font-size:14px;line-height:1.7;color:#3E3A35}
+
+  .legend{display:flex;gap:14px;margin-top:14px;font-size:11.5px;color:var(--sub);flex-wrap:wrap}
+  .legend span{white-space:nowrap}
+  .legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:5px;vertical-align:middle}
+
+  /* 冲突列表 */
+  .pair{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid #F1ECE3}
+  .pair:first-of-type{border-top:none;padding-top:0}
+  .pair .who{font-size:14px;font-weight:500;flex:0 0 auto}
+  .pair .who em{font-style:normal;font-size:11px;color:var(--sub);margin-left:5px}
+  .pair .sc{margin-left:auto;font-family:"Noto Serif SC",serif;font-weight:700;font-size:15px;flex:0 0 auto}
+  .pair-tip{font-size:13px;color:var(--sub);line-height:1.7;margin:4px 0 2px}
+
+  /* 矩阵 */
+  .matrix-scroll{overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+  table.matrix{border-collapse:separate;border-spacing:3px;font-size:9px}
+  table.matrix th{
+    font-weight:500;font-size:10.5px;color:var(--sub);background:transparent;
+    width:24px;height:24px;text-align:center;padding:0;
+  }
+  table.matrix th.rowh{position:sticky;left:0;background:var(--bg);z-index:2;text-align:left;
+    width:52px;padding-right:4px;white-space:nowrap;cursor:pointer}
+  table.matrix td{width:24px;height:24px;border-radius:6px;text-align:center;color:#fff;
+    font-size:9px;line-height:24px;font-weight:500}
+  table.matrix td.diag{background:#EFEAE1;color:#C6BEB2}
+  .m-good{background:var(--good)}
+  .m-mid{background:#D8A94A}
+  .m-bad{background:var(--bad)}
+  .m-hi{opacity:.55}
+
+  /* 分组 */
+  .tabs{display:flex;gap:8px;background:#EFEBE3;border-radius:12px;padding:4px;margin-bottom:14px}
+  .tabs button{
+    flex:1;border:none;background:transparent;padding:9px 8px;border-radius:9px;font-size:13px;
+    font-family:inherit;color:var(--sub);cursor:pointer;transition:.16s;
+  }
+  .tabs button.on{background:#fff;color:var(--ink);font-weight:500;box-shadow:0 1px 4px rgba(31,29,26,.07)}
+  .group{border:1px solid var(--line);border-radius:14px;padding:13px;margin-bottom:10px;background:#fff}
+  .group .gh{display:flex;align-items:baseline;gap:8px;margin-bottom:9px}
+  .group .gh b{font-family:"Noto Serif SC",serif;font-size:14px}
+  .group .gh span{font-size:11.5px;color:var(--sub);margin-left:auto}
+  .chips{display:flex;flex-wrap:wrap;gap:7px}
+  .chip{background:#F5F1EA;border-radius:9px;padding:6px 10px;font-size:13px;cursor:pointer}
+  .chip em{font-style:normal;font-size:10.5px;color:var(--sub);margin-left:5px}
+  .group .why{font-size:12.5px;color:var(--sub);margin-top:9px;line-height:1.65}
+
+  .erow{display:flex;gap:8px;align-items:center;padding:7px 0;border-bottom:1px solid #F1ECE3}
+  .erow:last-child{border-bottom:none}
+  .erow input{flex:1;border:1px solid var(--line);border-radius:9px;padding:8px 10px;font-size:14px;font-family:inherit;color:var(--ink);outline:none;background:#fff}
+  .erow input.eb{flex:0 0 82px;text-align:center}
+  .erow .edel{flex:0 0 28px;height:28px;border-radius:8px;border:1px solid var(--line);background:#fff;color:#B8513F;font-size:15px;line-height:1;cursor:pointer}
+  .filebtn{display:block;text-align:center;margin-top:10px;padding:11px;border:1px dashed var(--line);
+    border-radius:12px;font-size:13.5px;color:var(--sub);cursor:pointer;background:#FDFCFA}
+  .filebtn:active{background:#F4EEE4}
+  .inner-flag{display:inline-block;font-size:11.5px;color:#A8542C;background:#FAF1E9;border-radius:999px;
+    padding:4px 10px;margin-bottom:10px;letter-spacing:.03em}
+  .mtable{width:100%;border-collapse:collapse;margin:6px 0 10px;font-size:12.5px}
+  .mtable th{text-align:left;font-weight:500;color:#A69C8F;font-size:11.5px;padding:6px 6px 6px 0;
+    border-bottom:1px solid var(--line);white-space:nowrap}
+  .mtable td{padding:7px 6px 7px 0;border-bottom:1px dashed #EFEAE1;color:var(--ink);vertical-align:top;line-height:1.5}
+  .mtable tr:last-child td{border-bottom:none}
+  .mtable .mono{font-variant-numeric:tabular-nums;color:var(--sub);white-space:nowrap}
+  .mtable .mwhy{color:var(--sub);font-size:12px;min-width:120px}
+  .mtable.full td:first-child{white-space:nowrap}
+  .mtext{font-size:13px;color:var(--sub);line-height:1.75;margin:2px 0 0}
+  .type-filter{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;margin-bottom:14px;scrollbar-width:none}
+  .type-filter::-webkit-scrollbar{display:none}
+  .type-filter button{flex:0 0 auto;white-space:nowrap;padding:7px 13px;border-radius:999px;border:1px solid var(--line);
+    background:#fff;color:var(--sub);font-size:12.5px;font-family:inherit;cursor:pointer}
+  .type-filter button.on{background:#1F1D1A;border-color:#1F1D1A;color:#FDFCFA}
+  .tcard{margin-bottom:14px}
+  .tcard-hd{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+  .tcard-hd b{font-family:'Noto Serif SC',serif;font-size:19px}
+  .tcard .role-row .rn{flex:0 0 auto;min-width:66px;white-space:nowrap}
+  .tsec{font-size:11.5px;letter-spacing:.08em;color:#A69C8F;margin:14px 0 8px}
+  .tsec:first-of-type{margin-top:12px}
+  .copy-row{display:flex;align-items:center;gap:10px}
+  .copy-row .copybtn{flex:1;width:auto}
+  .linkbtn{border:none;background:none;color:#2F6473;font-size:12.5px;font-family:inherit;
+    text-decoration:underline;cursor:pointer;padding:6px 2px;white-space:nowrap}
+  .pair-btns{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .talk-ta{width:100%;min-height:190px;max-height:46vh;border:1px solid var(--line);border-radius:12px;
+    padding:12px;font-family:inherit;font-size:14px;line-height:1.75;color:var(--ink);
+    background:#FDFCFA;resize:vertical;box-sizing:border-box}
+  .talk-ta:focus{outline:none;border-color:#C9BFAE}
+  .talk-btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .talk-btns .btn{flex:1;min-width:110px;font-size:14px;padding:11px 10px}
+  .talk-tip{font-size:12px;color:var(--sub);margin-top:10px;line-height:1.6}
+  .copybtn{display:inline-flex;align-items:center;gap:6px;width:100%;justify-content:center;
+    border:1px dashed #D9CFC0;background:#FDFBF7;color:#6E6455;border-radius:12px;
+    padding:11px 12px;font-size:13px;font-family:inherit;cursor:pointer;margin-bottom:12px}
+  .copybtn:active{background:#F4EEE4}
+  .copybtn.tiny{display:block;width:fit-content;margin:8px 0 0;padding:6px 10px;font-size:12px;border-radius:9px}
+  .role-row{display:flex;gap:10px;padding:8px 0;border-bottom:1px dashed #EFEAE1;align-items:flex-start}
+  .role-row:last-of-type{border-bottom:none}
+  .role-row .rn{flex:0 0 66px;font-size:14px;font-weight:500;color:var(--accent);line-height:1.5}
+  .role-row .rt{font-size:13px;color:var(--sub);line-height:1.6}
+  .role-row .rt b{color:var(--ink);font-weight:500}
+  .role-tip{font-size:12.5px;color:#8A7F6E;line-height:1.6;background:#FAF6EF;border-radius:10px;padding:9px 11px;margin-top:10px}
+  .duty-tag{font-size:11px;font-weight:400;color:#8A7F6E;border:1px solid var(--line);border-radius:99px;padding:2px 8px;margin-left:6px;vertical-align:2px}
+  .duty-tag.edit{color:#2F6473;border-color:#CFE0E4;background:#EFF6F7}
+  .duty-row{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px dashed #EFEAE1}
+  .duty-n{flex:0 0 70px;font-size:13.5px;font-weight:500;color:var(--accent);line-height:1.6}
+  .duty-b{flex:1;min-width:0}
+  .who-btn{display:inline;border:none;background:none;padding:0 0 2px;font-family:inherit;font-size:14px;
+    color:var(--ink);cursor:pointer;border-bottom:1px dashed #D9CFC0;text-align:left}
+  .who-btn.miss{color:#B8513F}
+  .why{display:block;font-size:12px;color:var(--sub);line-height:1.55;margin-top:4px}
+  .duty-del{flex:0 0 26px;height:26px;border-radius:8px;border:1px solid var(--line);background:#fff;
+    color:#B8513F;font-size:14px;line-height:1;cursor:pointer}
+  .duty-term{font-size:12px;color:var(--sub);margin:-2px 0 8px;line-height:1.5}
+  .ld{display:inline-block;font-size:11px;color:#8A7F6E;background:#F4EEE4;border-radius:6px;padding:1px 6px;margin-right:6px}
+  .tabs-scroll{overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none}
+  .tabs-scroll::-webkit-scrollbar{display:none}
+  .tabs-scroll button{white-space:nowrap}
+  .plan-note{font-size:12.5px;color:var(--sub);margin:-2px 0 10px;line-height:1.6}
+  .size-bar{display:flex;align-items:center;gap:8px;margin:2px 0 12px}
+  .sb-label{font-size:12.5px;color:var(--sub)}
+  .sb-btn{width:30px;height:30px;border-radius:9px;border:1px solid var(--line);background:#fff;
+    color:var(--ink);font-size:16px;line-height:1;cursor:pointer}
+  .sb-btn[disabled]{opacity:.35}
+  .sb-num{font-size:17px;font-family:'Noto Serif SC',serif;min-width:16px;text-align:center}
+  .sb-hint{font-size:12px;color:var(--sub);margin-left:auto}
+  .adj-line{display:flex;align-items:center;gap:8px;font-size:12px;color:#A8542C;background:#FAF1E9;
+    border-radius:10px;padding:7px 10px;margin-bottom:10px}
+  .adj-line button{border:none;background:none;color:#2F6473;font-size:12px;font-family:inherit;
+    text-decoration:underline;cursor:pointer;padding:0}
+  .sw-line{display:block;font-size:12px;color:var(--sub);line-height:1.55;margin-top:3px}
+  .sw-line b{display:inline-block;width:14px;font-weight:600;margin-right:5px}
+  .ei{width:13px;height:13px;display:inline-block;vertical-align:-2px;margin-right:5px;flex:0 0 auto}
+  .tdist-item .ei{width:12.5px;height:12.5px;margin-right:5px;opacity:.95}
+  .mlegend{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 8px}
+  .ml{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--sub)}
+  .ml i{width:11px;height:11px;border-radius:3px;display:inline-block}
+  .mnote{font-size:12.5px;color:var(--sub);line-height:1.85;background:#FDFCFA;border:1px solid var(--line);
+    border-radius:12px;padding:11px 12px}
+  .mnote b{color:var(--ink);font-weight:500}
+  .mnote-f{color:#A69C8F}
+  .help-card{padding:16px 16px 12px}
+  .help-hd{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+  .help-hd b{font-size:15.5px;font-family:'Noto Serif SC',serif}
+  .help-n{width:21px;height:21px;border-radius:50%;background:#1F1D1A;color:#FDFCFA;font-size:11.5px;
+    display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}
+  .help-li{display:flex;gap:8px;font-size:13px;color:var(--sub);line-height:1.75;margin-bottom:6px}
+  .help-li i{flex:0 0 4px;height:4px;border-radius:50%;background:#C9BFAE;margin-top:8px}
+  .help-li span{flex:1}
+  .tdist-legend{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 8px}
+  .tdist-legend .tl{font-size:11px;padding:3px 10px;border-radius:999px}
+  .tdist{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+  .tdist-item{display:flex;align-items:center;gap:6px;border:1px solid rgba(0,0,0,.05);
+    border-radius:999px;padding:7px 12px;font-family:inherit;font-size:13px;cursor:pointer}
+  .tdist-item em{font-style:normal;font-size:11.5px;color:var(--sub)}
+  .tdist-item:active{background:#F4EEE4}
+  .tcard.flash{box-shadow:0 0 0 2px #C9BFAE;transition:box-shadow .3s}
+  .cl-hd{font-size:12px;letter-spacing:.06em;color:#A69C8F;margin:2px 0 8px}
+  .cl-empty{font-size:13px;color:var(--sub);line-height:1.7;background:#fff;border:1px dashed var(--line);
+    border-radius:14px;padding:14px;margin-bottom:10px}
+  .cl-row{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);
+    border-radius:14px;padding:12px 12px;margin-bottom:8px}
+  .cl-row.cur{border-color:#C9BFAE;background:#FDFBF6}
+  .cl-main{flex:1;min-width:0;cursor:pointer}
+  .cl-main b{display:block;font-size:15px;font-weight:500;color:var(--ink);line-height:1.4}
+  .cl-main em{display:block;font-style:normal;font-size:12px;color:var(--sub);margin-top:3px}
+  .cl-now{display:inline-block;margin-left:6px;font-size:10.5px;color:#2F6473;border:1px solid #CFE0E5;
+    background:#F1F7F8;border-radius:999px;padding:1px 6px;vertical-align:middle}
+  .cl-btn{border:1px solid var(--line);background:#fff;color:var(--sub);font-size:12px;font-family:inherit;
+    border-radius:9px;padding:7px 10px;cursor:pointer;white-space:nowrap}
+  .cl-input{width:100%;border:1px solid #C9BFAE;border-radius:9px;padding:8px 10px;font-family:inherit;
+    font-size:15px;color:var(--ink);background:#fff;box-sizing:border-box}
+  .cl-input:focus{outline:none;border-color:#2F6473}
+  .cl-btn.warn{border-color:#E2B7A6;background:#FBF0EA;color:#A8542C}
+  .cl-new{width:100%;border:1px dashed var(--line);background:#fff;color:var(--sub);font-family:inherit;
+    font-size:13px;border-radius:12px;padding:11px;cursor:pointer;margin-bottom:4px}
+  .sw-hd{font-size:11.5px;letter-spacing:.06em;color:#A69C8F;margin-bottom:5px}
+  .plus{color:#4C8C6B}
+  .minus{color:#A8542C}
+  .dup-line{font-size:12px;color:#A8542C;background:#FAF1E9;border-radius:10px;padding:8px 10px;margin-top:10px;line-height:1.55}
+  .duty-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .mini-btn{flex:1 1 44%;white-space:nowrap;text-align:center;border:1px solid var(--line);background:#fff;
+    color:var(--sub);border-radius:10px;padding:9px 10px;font-size:12.5px;font-family:inherit;cursor:pointer}
+  .mini-btn:active{background:#F4EEE4}
+  .sheet-mask{position:fixed;inset:0;background:rgba(31,29,26,.34);display:none;align-items:flex-end;z-index:60}
+  .sheet-mask.on{display:flex}
+  .sheet-panel{width:100%;max-height:74vh;background:#F7F5F1;border-radius:20px 20px 0 0;padding:16px 16px 22px;
+    overflow:auto;animation:up .18s ease}
+  @keyframes up{from{transform:translateY(16px);opacity:.6}to{transform:none;opacity:1}}
+  .sheet-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:2px}
+  .sheet-hd span{font-size:16px;font-weight:600}
+  .sheet-hd button{border:none;background:none;color:var(--sub);font-size:13px;font-family:inherit;cursor:pointer}
+  .sheet-sub{font-size:12px;color:var(--sub);margin-bottom:10px}
+  .pick-item{display:flex;justify-content:space-between;align-items:center;width:100%;background:#fff;
+    border:1px solid var(--line);border-radius:12px;padding:12px 13px;margin-bottom:8px;font-family:inherit;
+    font-size:14.5px;color:var(--ink);cursor:pointer;text-align:left}
+  .pick-item em{font-style:normal;font-size:12px;color:var(--sub)}
+  .pick-item.on{border-color:#2F6473;background:#EFF6F7}
+  .poster-img{width:100%;border-radius:14px;border:1px solid var(--line);display:block}
+  .divider{height:1px;background:var(--line);margin:20px 0}
+  .foot{font-size:11.5px;color:#9A9288;line-height:1.75;margin-top:22px;text-align:center}
+  .toast{
+    position:fixed;left:50%;bottom:40px;transform:translate(-50%,14px);background:rgba(31,29,26,.92);
+    color:#fff;font-size:13px;padding:10px 16px;border-radius:11px;opacity:0;pointer-events:none;
+    transition:.22s;z-index:99;max-width:320px;text-align:center;line-height:1.5;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  .tagline{font-size:11px;letter-spacing:.22em;color:#A69C8F;text-transform:uppercase;margin-bottom:4px}
+  @media (max-width:480px){
+    body{background:var(--bg)}
+    .phone{box-shadow:none;max-width:none}
+  }
+</style>
+</head>
+<body>
+<div class="phone">
+  <header>
+    <div class="back" id="backBtn">‹</div>
+    <div class="brand">班配<span>BANPEI</span></div>
+    <div class="mark" id="mark">M0 版</div>
+  </header>
+  <main>
+    <!-- ============ 视图：首页 ============ -->
+    <section class="view on" id="view-home">
+      <div class="tagline">帮班主任排座位 · 分小组</div>
+      <h1>先看人，<br>再排位。</h1>
+      <p class="lead">录入一批人的生日，拿到单人性情卡、全班融洽度矩阵，以及可以直接用的分组方案。不猜运势，只解决谁和谁放一起这件事。</p>
+
+      <div id="resumeSlot"></div>
+
+      <div class="entry" data-go="single">
+        <div class="dot">一</div>
+        <div>
+          <div class="t">单人性情卡</div>
+          <div class="s">看一个人是什么性子，怎么跟他说话</div>
+        </div>
+        <div class="arr">›</div>
+      </div>
+
+      <div class="entry" data-go="class">
+        <div class="dot">班</div>
+        <div>
+          <div class="t">建一个班</div>
+          <div class="s">粘贴名单，30 秒出全班报告</div>
+        </div>
+        <div class="arr">›</div>
+      </div>
+
+      <div class="entry" data-go="help">
+        <div class="dot">用</div>
+        <div>
+          <div class="t">使用说明书</div>
+          <div class="s">每一步怎么用、哪些还没做</div>
+        </div>
+        <div class="arr">›</div>
+      </div>
+
+      <div class="entry" id="demoEntry">
+        <div class="dot">例</div>
+        <div>
+          <div class="t">打开示例班</div>
+          <div class="s">初二（4）班 12 人，含典型冲突组合</div>
+        </div>
+        <div class="arr">›</div>
+      </div>
+
+      <div class="note" style="margin-top:20px">
+        这是 M0 版：数据结构、算法与导出链路都是真的，数据全部留在你的浏览器里，不上传、不注册。用手机浏览器打开就能用，不用装 App。
+      </div>
+
+      <div class="foot">
+        趣味参考工具，非心理测评，不作为对学生或员工的评价依据。<br>
+        M0 · 2026-12
+      </div>
+    </section>
+
+    <!-- ============ 视图：类型体系内部说明（默认隐藏，不挂入口） ============ -->
+    <section class="view" id="view-map">
+      <div class="inner-flag">内部参考页 · 不对外开放</div>
+      <h2>12 型的分类依据</h2>
+      <p>这一页写的是「12 型从哪来、跟星座和元素是什么关系」，给自己的团队和合作方看。正式上线时不挂任何入口，只能靠地址后面的 <code>#map</code> 或者长按页头品牌 1 秒打开。</p>
+      <div id="mapOut"></div>
+      <div class="foot">
+        内部资料：含星座相关表述，请勿直接对外投放。
+      </div>
+    </section>
+
+    <!-- ============ 视图：使用说明书 ============ -->
+    <section class="view" id="view-help">
+      <h2>使用说明书</h2>
+      <p>这份手册按你实际会走的顺序写：先建班，再看人，最后分组。每一节都标了这一版做了什么、哪里还有边界。</p>
+      <div id="helpOut"></div>
+      <div class="foot">
+        趣味参考，非心理测评，不作为对学生的评价依据。数据只存在本机浏览器。
+      </div>
+    </section>
+
+    <!-- ============ 视图：12 型说明书 ============ -->
+    <section class="view" id="view-types">
+      <h2>12 型性格说明书</h2>
+      <p>按「四种性子要素 × 三种处事方式」分出 12 型。每一型写了：是什么样、怎么相处、长处和需要配合的地方、适合什么职务、跟谁最合拍。<b>这些标签讲的是相处方式，不是对一个人的评价。</b></p>
+      <div class="type-filter" id="typeFilter">
+        <button class="on" data-tf="全部">全部 12 型</button>
+        <button data-tf="行动">行动</button>
+        <button data-tf="秩序">秩序</button>
+        <button data-tf="思辨">思辨</button>
+        <button data-tf="共情">共情</button>
+      </div>
+      <div id="typesOut"></div>
+      <div class="foot">
+        趣味参考，非心理测评，不作为对学生的评价依据。
+      </div>
+    </section>
+
+    <!-- ============ 视图：单人卡 ============ -->
+    <section class="view" id="view-single">
+      <h2>单人性情卡</h2>
+      <p>只需要一个生日。姓名可以不填，填了会显示在卡片上。</p>
+
+      <div class="card">
+        <div class="field">
+          <label>姓名（可选）</label>
+          <input type="text" id="sName" placeholder="例如：王梓涵">
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label>生日（月-日）</label>
+          <input type="text" id="sBirth" placeholder="例如：3-21" inputmode="numeric">
+          <div class="hint">不知道具体年份也没关系，只看月日。</div>
+        </div>
+      </div>
+      <button class="btn" id="sGo">生成性情卡</button>
+      <div id="sOut" style="margin-top:16px"></div>
+    </section>
+
+    <!-- ============ 视图：建班 ============ -->
+    <section class="view" id="view-class">
+      <h2>建一个班</h2>
+      <p>每行一个人：姓名 + 生日。顺序随意，缺生日的行会被跳过。</p>
+
+      <div class="card">
+        <div class="field">
+          <label>班级名称</label>
+          <input type="text" id="cName" placeholder="例如：初二（4）班">
+          <div class="hint" id="cNameHint">出现在报告和分享图上。</div>
+        </div>
+        <div class="field" style="margin-bottom:0">
+          <label>名单</label>
+          <textarea id="cList" placeholder="王梓涵 3-21&#10;李明远 5-8&#10;张一诺 6-12"></textarea>
+          <div class="hint">支持「姓名 3-21」「姓名 3月21日」两种写法。</div>
+        </div>
+      </div>
+
+      <button class="btn" id="cGo">生成全班报告</button>
+      <div class="btn-row">
+        <button class="btn ghost" id="cDemo">载入示例名单</button>
+      </div>
+    </section>
+
+    <!-- ============ 视图：报告 ============ -->
+    <section class="view" id="view-result">
+      <div id="rHead"></div>
+      <div id="rBody"></div>
+    </section>
+
+    <!-- ============ 视图：编辑名单 ============ -->
+    <section class="view" id="view-edit">
+      <h2>编辑名单</h2>
+      <p>改完点保存，会重新算一遍全班报告。</p>
+      <div class="card">
+        <div class="field" style="margin-bottom:0">
+          <label>班级名称</label>
+          <input type="text" id="eClassName" placeholder="例如：初二（4）班">
+          <div class="hint">改完点下面的保存，列表和报告都会跟着变。</div>
+        </div>
+      </div>
+      <div class="card tight" id="editBox"></div>
+      <button class="btn ghost" id="eAdd">添加一个人</button>
+      <button class="btn" id="eSave" style="margin-top:10px">保存并重新生成</button>
+      <div class="card" style="margin-top:14px">
+        <h3>备份与恢复</h3>
+        <p class="mtext" style="margin-bottom:10px">备份里包含：名单、班委任命、任期与历届存档、分组方案（含每组人数与你手动调过的版本）、改过的家长话术。换手机、清缓存、换浏览器都用它找回来。</p>
+        <button class="copybtn" id="eExport">复制备份文本（粘到备忘录）</button>
+        <button class="btn ghost" id="eDownload" style="margin-top:8px">导出备份文件（.json）</button>
+        <div class="field" style="margin-top:14px">
+          <label>用备份恢复</label>
+          <textarea id="eImport" rows="3" placeholder="把备份文本粘贴到这里，或点下面选备份文件"></textarea>
+          <div class="hint">恢复会覆盖这台设备上当前的班级数据，建议先把现有数据备份一份。</div>
+        </div>
+        <button class="btn ghost" id="eImportGo">恢复这份备份</button>
+        <label class="filebtn">选择备份文件<input type="file" id="eFile" accept=".json,application/json,text/plain" hidden></label>
+      </div>
+      <div class="foot" id="eHint">每行一个名字和一个生日，删掉的人不会再出现在报告里。</div>
+    </section>
+
+    <!-- ============ 视图：分享图 ============ -->
+    <section class="view" id="view-poster">
+      <h2>分享长图</h2>
+      <p>在手机上长按图片保存，直接发班级群或家长群。</p>
+      <img class="poster-img" id="posterImg" alt="班级搭配报告">
+      <div class="btn-row"><button class="btn ghost" id="pBack">返回报告</button></div>
+      <div class="foot">图片在本地生成，没有上传到任何服务器。</div>
+    </section>
+  </main>
+  <div class="toast" id="toast"></div>
+  <!-- ============ 底部选择抽屉 ============ -->
+  <div class="sheet-mask" id="pickMask">
+    <div class="sheet-panel">
+      <div class="sheet-hd"><span id="pickTitle">选一个人</span><button id="pickClose">关闭</button></div>
+      <div class="sheet-sub" id="pickSub"></div>
+      <div id="pickBody"></div>
+    </div>
+  </div>
+
+  <!-- ============ 话术查看/编辑抽屉 ============ -->
+  <div class="sheet-mask" id="talkMask">
+    <div class="sheet-panel">
+      <div class="sheet-hd"><span id="talkTitle">话术</span><button id="talkClose">关闭</button></div>
+      <div class="sheet-sub" id="talkSub">默认不在页面上显示，只有你打开这里才看得到。改完存本机，以后复制用的就是你这一版。</div>
+      <textarea id="talkText" class="talk-ta" spellcheck="false"></textarea>
+      <div class="talk-btns">
+        <button class="btn" id="talkSaveCopy">保存并复制</button>
+        <button class="btn ghost" id="talkSave">只保存</button>
+        <button class="btn ghost" id="talkDefault">恢复默认</button>
+      </div>
+      <div class="talk-tip" id="talkState"></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ========== 基础数据：12 型（底层对应星座，界面不显示星座名） ========== */
+const TYPES = [
+  {n:'开拓型', e:'行动', m:'开拓', d:'先动手再想清楚，节奏快，最怕被拖住。',
+   a:['布置任务说清目标就行，别规定每一步怎么做。','冲动了先接住情绪，事后再单独讲规则。','给他一个能带人的小任务，比讲道理管用。'],
+   s:['敢接事，遇事往前站','目标一清楚就能自己跑起来'],
+   w:['定规则时嫌慢，容易先干后想','被拖住就急，语气容易冲'],
+   u:'不是莽撞，是受不了空转。'},
+  {n:'积累型', e:'秩序', m:'守成', d:'慢热，认准的事很稳，不喜欢临时变卦。',
+   a:['计划要改提前说一声，别当场推翻。','夸具体的事，别只泛泛说不错。','给他固定职责，他会自己守到底。'],
+   s:['交代的事能守住','计划清楚，按部就班'],
+   w:['临时变卦会卡住','改流程要先说通，不然拖着不动'],
+   u:'不是固执，是需要时间确认安全。'},
+  {n:'应变型', e:'思辨', m:'应变', d:'脑子转得快，兴趣来得快去得也快。',
+   a:['任务切小块，给短期截止时间。','允许他边聊边想，太安静反而效率低。','表扬点子和表达，别只盯纪律。'],
+   s:['脑子快，临场能接住','点子多，气氛活'],
+   w:['长活容易断线','细节收尾要人盯'],
+   u:'不是不专心，是同时在琢磨好几件事。'},
+  {n:'照护型', e:'共情', m:'开拓', d:'先感受气氛，再决定说不说话。',
+   a:['批评别当着全班，私下说效果最好。','安排需要照顾人的角色，他会更主动。','情绪低落时先陪着，别急着分析原因。'],
+   s:['会看气氛，人缘好','愿意照顾人，细事上心'],
+   w:['怕得罪人，不好开口管人','情绪容易被身边人带跑'],
+   u:'不是玻璃心，是把气氛都收在心里。'},
+  {n:'主导型', e:'行动', m:'守成', d:'喜欢站前面，怕被忽略，责任感来得很快。',
+   a:['公开给他一个角色，比压着他省力。','指出问题要一对一，当着人容易顶回来。','让他负责收尾，会做得比谁都上心。'],
+   s:['愿意站前面，责任感来得快','收尾盯得紧'],
+   w:['被忽略就没劲','当众被指出容易顶回来'],
+   u:'不是爱出风头，是要被看见才有劲。'},
+  {n:'精修型', e:'秩序', m:'应变', d:'细节控，标准高，容易替别人着急。',
+   a:['交代任务给出验收标准，他会自己抠到底。','提醒他够好就行，别追求满分。','别当众纠正他的小错，他会记很久。'],
+   s:['标准高，细节不出错','交代的活能抠到底'],
+   w:['容易替别人着急','追求满分，进度会拖'],
+   u:'不是挑刺，是怕事情做砸。'},
+  {n:'调和型', e:'思辨', m:'开拓', d:'不愿起冲突，习惯先照顾场面。',
+   a:['让他做协调位置，别让他单独决断。','问他真实意见时，给一个可以说不的余地。','搭档选态度明确的人，别让他夹在中间。'],
+   s:['能把两边的话接住','场面僵的时候会缓'],
+   w:['不爱做决断','真实意见不轻易说出口'],
+   u:'不是没主见，是不想让谁难堪。'},
+  {n:'洞察型', e:'共情', m:'守成', d:'话不多，看得准，记住的比说出来的多。',
+   a:['别追问，给他时间自己开口。','交办的事要守信用，一次失信很难修。','让他做观察和收尾，比让他上台讲更合适。'],
+   s:['看得准，记得住','不轻易承诺，承诺就守'],
+   w:['不主动开口','被追问会关门'],
+   u:'不是冷漠，是话在心里过了一遍才说。'},
+  {n:'探索型', e:'行动', m:'应变', d:'坐不住，想往外跑，讨厌重复。',
+   a:['任务要有新鲜感，重复的事给个期限就好。','提醒用「我们几点收尾」，别用「你怎么又」。','大活动交给他张罗，能量有地方放。'],
+   s:['冲劲足，活动张罗得开','新鲜事上手快'],
+   w:['重复的事坐不住','收尾容易掉链子'],
+   u:'不是散漫，是被关住就没劲。'},
+  {n:'筑基型', e:'秩序', m:'开拓', d:'早熟，目标清楚，不太需要人哄。',
+   a:['把长期目标告诉他，过程放手。','别用「你还小」否定他，他会关门。','他和同龄人相处偏慢，给他固定的两三个同伴。'],
+   s:['目标清楚，自己能扛','长期的事推得动'],
+   w:['不太找人帮忙','跟同龄人热络得慢'],
+   u:'不是冷，是习惯自己扛。'},
+  {n:'独立型', e:'思辨', m:'守成', d:'想法跟别人不一样，不太在乎合不合群。',
+   a:['别当众否定他的怪点子，私下讨论。','给他独立完成的空间，硬凑小组反而拖。','提要求先说理由，说服比命令有效。'],
+   s:['有自己判断，不随大流','独立完成的活质量高'],
+   w:['不爱配合集体节奏','被安排时容易顶'],
+   u:'不是叛逆，是不想被安排。'},
+  {n:'共情型', e:'共情', m:'应变', d:'感受多，容易受影响，也最能懂人。',
+   a:['座位别放在情绪最重的区域。','批评后一定补一句肯定，否则他会反复想。','让他做需要体谅别人的角色，会做得很好。'],
+   s:['最能懂人，愿意听','气氛紧张时能化解'],
+   w:['接情绪接太多，容易累','被批评会反复想'],
+   u:'不是脆弱，是接收得太满。'}
+];
+/* 班级职务库：按元素权重 + 模式偏好打分，只给匹配建议，不做评价 */
+const ROLES = [
+ {n:'班长', w:{'行动':3,'秩序':2,'共情':1,'思辨':1}, m:['守成','开拓'],
+  r:{'行动':'敢接事，班里出状况他是第一个往前站的','秩序':'按规矩办事，交代下去的事有回音','共情':'会看气氛，压得住场面','思辨':'遇到扯皮能说清楚道理'},
+  tip:'别让他一个人把活全揽了，班委要给他配分工。'},
+ {n:'副班长', w:{'共情':2,'秩序':2,'行动':2,'思辨':1}, m:['应变','守成'],
+  r:{'共情':'润滑作用强，同学有情绪愿意先找他说','秩序':'补位靠谱，班长不在时能顶住','行动':'跑得动，杂事交给他不推','思辨':'两边有矛盾时能把话说圆'},
+  tip:'副班长别和班长同一路子，一稳一活最好搭。'},
+ {n:'学习委员', w:{'秩序':3,'思辨':2}, m:['守成','应变'],
+  r:{'秩序':'收作业、记进度这类细活他能一直做下去','思辨':'讲题讲得清楚，同学愿意问他'},
+  tip:'别只让他收发作业，留一点带小组讲题的空间。'},
+ {n:'纪律委员', w:{'秩序':3,'行动':2}, m:['守成'],
+  r:{'秩序':'认规则，自己先做到才去管别人','行动':'敢开口，不会因为怕得罪人装看不见'},
+  tip:'提醒他管人先管住嘴，容易一句话把人顶毛。'},
+ {n:'生活委员', w:{'共情':3,'秩序':2}, m:['守成','应变'],
+  r:{'共情':'心细，记得住谁忌口、谁没带伞','秩序':'账目和班费能理清楚'},
+  tip:'琐事多，别让他一个人全包，配一个跑腿的。'},
+ {n:'体育委员', w:{'行动':3,'秩序':1}, m:['开拓','应变'],
+  r:{'行动':'喊得动队，集合整队不用催','秩序':'考勤和器材他能守住'},
+  tip:'别把体育委员当惩罚岗位，交给爱动的孩子反而合适。'},
+ {n:'文艺委员', w:{'共情':3,'思辨':1}, m:['开拓','应变'],
+  r:{'共情':'审美和情绪都在线，班里有活动他能出主意','思辨':'点子多，节目编排不容易闷'},
+  tip:'给他明确的截止时间，不然排练会一直拖。'},
+ {n:'宣传委员', w:{'思辨':3,'共情':2}, m:['开拓','应变'],
+  r:{'思辨':'板报、文案、拍照这类活他坐得住','共情':'知道同学爱看什么，写出来有人看'},
+  tip:'别只让他画板报，班级群的内容也可以交给他。'},
+ {n:'劳动委员', w:{'秩序':3,'行动':2}, m:['守成'],
+  r:{'秩序':'值日表排得清，检查也不含糊','行动':'愿意带头干，不是只会指使人'},
+  tip:'排班留一点机动，别让他天天为换班吵架。'},
+ {n:'心理委员', w:{'共情':3,'思辨':1}, m:['守成','应变'],
+  r:{'共情':'能听人说话，同学愿意找他','思辨':'情绪之外还能给出办法，不只会安慰'},
+  tip:'他容易把别人的情绪接过来，定期问一句他自己怎么样。'},
+ {n:'学习小组长', w:{'秩序':2,'共情':2,'行动':2}, m:['守成','应变','开拓'],
+  r:{'秩序':'组里的进度他能盯住','共情':'能把不爱说话的人拉进来','行动':'组里卡住时他先动','思辨':'组里争起来时他能把话理清'},
+  tip:'组长别固定一学期，轮换能让更多人练手。'}
+];
+/* 岗位工作量（1 轻 — 3 最费神），用于均衡与提示 */
+const ROLE_LOAD = {'班长':3,'副班长':2,'学习委员':2.5,'纪律委员':2,'生活委员':2.5,
+  '体育委员':1.5,'文艺委员':1.5,'宣传委员':1.5,'劳动委员':3,'心理委员':1,'学习小组长':1};
+const ROLE_CORE = ['班长','副班长','学习委员','纪律委员','生活委员','体育委员'];
+function loadLabel(v){ return v>=3?'最费神':(v>=2.5?'费神':(v>=2?'中等':(v>=1.5?'较轻':'轻'))); }
+function termLabel(){
+  const d = new Date(), y = d.getFullYear(), mo = d.getMonth()+1;
+  if(mo>=9) return y + '–' + (y+1) + ' 学年 第一学期';
+  if(mo===1) return (y-1) + '–' + y + ' 学年 第一学期';
+  return (y-1) + '–' + y + ' 学年 第二学期';
+}
+function nextTerm(t){
+  if(!t) return termLabel();
+  if(t.indexOf('第一学期')>=0) return t.replace('第一学期','第二学期');
+  const m = t.match(/(\d{4})–(\d{4})/);
+  if(!m) return t;
+  return (Number(m[1])+1) + '–' + (Number(m[2])+1) + ' 学年 第一学期';
+}
+function roleScore(ti, r){
+  const t = TYPES[ti];
+  return (r.w[t.e]||0)*10 + (r.m.indexOf(t.m)>=0 ? 8 : 0);
+}
+function roleTop(ti, n){
+  return ROLES.map(r=>({r:r, s:roleScore(ti,r)}))
+    .sort((a,b)=>b.s-a.s).slice(0, n||3);
+}
+function roleWhy(ti, r){
+  const t = TYPES[ti];
+  return r.r[t.e] || '性子节奏和这个岗位对得上';
+}
+/* 全班组阁：按职务优先级贪心匹配，一人一岗 */
+function cabinet(members){
+  const n = members.length;
+  const core = ROLES.filter(r=>ROLE_CORE.indexOf(r.n)>=0);
+  const rest = ROLES.filter(r=>ROLE_CORE.indexOf(r.n)<0);
+  const order = core.concat(rest);
+  const limit = Math.min(order.length, Math.max(3, n));
+  const used = {}, load = {}, out = [];
+  const oneEach = n >= limit;
+  order.slice(0, limit).forEach(r=>{
+    let best=-1, bs=-1, bl=99;
+    for(let i=0;i<n;i++){
+      if(oneEach && used[i]) continue;
+      const sc = roleScore(members[i].t, r);
+      const ld = load[i] || 0;
+      if(sc > bs || (sc === bs && ld < bl)){ bs = sc; best = i; bl = ld; }
+    }
+    if(best >= 0){
+      used[best] = (used[best]||0) + 1;
+      load[best] = (load[best]||0) + (ROLE_LOAD[r.n] || 1);
+      out.push({r:r, i:best, s:bs});
+    }
+  });
+  return out;
+}
+const ELEM_ICON = {
+  '行动': '<svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2c3.2 4.2 6.4 6.6 6.4 10.6A6.4 6.4 0 0 1 5.6 12.6c0-1.9.9-3.2 2-4.4.1 2 .9 3.2 2 3.6.1-3.2 1.2-6.4 2.4-9.8z"/></svg>',
+  '秩序': '<svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2.5 19h19l-6.2-9.4-3 4.1-2.3-3.4z"/><circle cx="17.5" cy="6.2" r="1.8" fill="currentColor"/></svg>',
+  '思辨': '<svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M3.5 9.5h8.8a2.6 2.6 0 1 0-2.6-2.6"/><path d="M3.5 15.5h10.6a2.6 2.6 0 1 1-2.6 2.6"/></g></svg>',
+  '共情': '<svg class="ei" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.4c.7 1.4 6.2 7.2 6.2 11.2A6.2 6.2 0 0 1 5.8 13.6c0-4 5.5-9.8 6.2-11.2z"/></svg>'
+};
+const E_CLASS = {'行动':'b-act','秩序':'b-ord','思辨':'b-thk','共情':'b-emp'};
+const SEGS = [[1,20,10],[2,19,11],[3,21,0],[4,20,1],[5,21,2],[6,22,3],[7,23,4],[8,23,5],[9,23,6],[10,24,7],[11,23,8],[12,22,9]];
+const BANNED = ['星座','占星','星盘','命盘','运势','命运','算命','预测','玄学','水逆'];
+
+/* ========== 算法 ========== */
+function signIndex(m,d){
+  const key = m*100+d;
+  let idx = 9; // 1/1-1/19 归摩羯
+  for(const s of SEGS){ if(key >= s[0]*100+s[1]) idx = s[2]; }
+  return idx;
+}
+function pairScore(a,b){
+  const d = Math.abs(a-b) % 12;
+  const diff = Math.min(d, 12-d);
+  return {0:85,1:66,2:84,3:58,4:92,5:55,6:72}[diff];
+}
+function bandColor(s){ return s>=80?'good':(s>=60?'mid':'bad'); }
+function pairShort(s){
+  if(s>=85) return '节奏接近，放一起省心，唯一要防的是两个人一起松下来。';
+  if(s>=75) return '配合顺，偶尔需要有人拍板，别让两人共同做决定。';
+  if(s>=60) return '能磨合，把分工说清楚就不容易顶。';
+  return '节奏差得多，别让两个人直接对接同一件事，中间加个传话的人。';
+}
+const HABIT = {'行动':'先动手再说','秩序':'先把规矩定下来','思辨':'先聊清楚再决定','共情':'先看大家情绪'};
+function pairAdvice(s, A, B){
+  const head = (A.e===B.e)
+    ? '两个人都是' + HABIT[A.e] + '的路子，碰一起容易同时卡住。'
+    : '一个' + HABIT[A.e] + '，一个' + HABIT[B.e] + '。';
+  let tail;
+  if(s>=85) tail = '节奏接近，放一起省心。';
+  else if(s>=75) tail = '基本顺，但要有一个人拍板。';
+  else if(s>=60) tail = '分工说清楚就不容易顶，适合短期搭伙。';
+  else tail = '容易硬碰硬，中间加个传话的人。';
+  return head + tail;
+}
+function overallScore(pairs){
+  if(!pairs.length) return 60;
+  const avg = pairs.reduce((x,p)=>x+p.s,0)/pairs.length;
+  return Math.max(20, Math.min(99, Math.round(50+(avg-50)*1.05)));
+}
+function verdictOf(score){
+  if(score>=82) return '整体节奏合得来，分组阻力小，正常搭配即可。';
+  if(score>=70) return '多数搭配能跑通，重点盯下面几对，别按座位随机组队。';
+  if(score>=60) return '需要刻意搭配，同类型的人尽量别放一组。';
+  return '整体摩擦偏多，先处理最冲突的几对，再谈分组。';
+}
+function buildMatrix(members){
+  const pairs = [];
+  for(let i=0;i<members.length;i++){
+    for(let j=i+1;j<members.length;j++){
+      const s = pairScore(members[i].t, members[j].t);
+      pairs.push({i,j,s});
+    }
+  }
+  return pairs;
+}
+function conflictTop(pairs, n){
+  return pairs.slice().sort((x,y)=>x.s-y.s).slice(0,n);
+}
+function mediatorOf(members, pairs){
+  const sum = members.map(()=>0), cnt = members.map(()=>0);
+  pairs.forEach(p=>{ sum[p.i]+=p.s; cnt[p.i]++; sum[p.j]+=p.s; cnt[p.j]++; });
+  let best=0, bestV=-1;
+  members.forEach((m,i)=>{ const v = cnt[i]?sum[i]/cnt[i]:0; if(v>bestV){bestV=v; best=i;} });
+  return {member:members[best], score:Math.round(bestV)};
+}
+
+/* 方案 A：局部搜索，组内和谐度最高 */
+function groupSizes(n, size){
+  size = Math.max(2, Math.min(6, Number(size)||3));
+  const g = Math.max(1, Math.ceil(n/size));
+  const base = Math.floor(n/g), extra = n % g;
+  const out = [];
+  for(let i=0;i<g;i++) out.push(base + (i<extra?1:0));
+  return out;
+}
+function splitBy(arr, sizes){
+  const out = []; let p = 0;
+  sizes.forEach(sz=>{ out.push(arr.slice(p, p+sz)); p += sz; });
+  return out.filter(g=>g.length);
+}
+function planBest(members, size){
+  const n = members.length;
+  if(n<3) return [members.slice()];
+  const simulate = n>40 ? 900 : 2200;
+  const sizes = groupSizes(n, size);
+  let best=null, bestScore=-1;
+  for(let t=0;t<simulate;t++){
+    const arr = members.slice();
+    for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const tmp=arr[i];arr[i]=arr[j];arr[j]=tmp; }
+    const groups = splitBy(arr, sizes);
+    let s=0;
+    groups.forEach(g=>{ for(let a=0;a<g.length;a++) for(let b=a+1;b<g.length;b++) s+=pairScore(g[a].t,g[b].t); });
+    if(s>bestScore){bestScore=s;best=groups;}
+  }
+  return best;
+}
+/* 方案 B：元素均衡，每组尽量凑不同性子 */
+function planBalance(members, size){
+  const sizes = groupSizes(members.length, size);
+  const buckets = {};
+  members.forEach(m=>{ const e = TYPES[m.t].e; (buckets[e] = buckets[e]||[]).push(m); });
+  const keys = Object.keys(buckets);
+  const groups = sizes.map(()=>[]);
+  let turn = 0;
+  keys.forEach(k=>{
+    buckets[k].forEach(m=>{
+      let guard = 0;
+      while(groups[turn % groups.length].length >= sizes[turn % sizes.length] && guard++ < groups.length * 2) turn++;
+      groups[turn % groups.length].push(m);
+      turn++;
+    });
+  });
+  return groups.filter(g=>g.length);
+}
+function groupScore(g){
+  let s=0,c=0;
+  for(let a=0;a<g.length;a++) for(let b=a+1;b<g.length;b++){ s+=pairScore(g[a].t,g[b].t); c++; }
+  return c?Math.round(s/c):0;
+}
+function groupWhy(g){
+  const es = new Set(g.map(m=>TYPES[m.t].e));
+  const sc = groupScore(g);
+  if(es.size===g.length) return '四种性子都不同，分工容易划清，适合需要并行推进的任务。';
+  if(sc>=82) return '这几个人天然合拍，适合放在需要长时间配合的位置。';
+  if(sc>=70) return '基本配合得来，安排一个明确的小组长收口就行。';
+  return '摩擦偏多，只建议短期任务，且要给一个中间协调的人。';
+}
+
+/* ========== 渲染：单人卡 ========== */
+function renderSingle(m, opts){
+  const t = TYPES[m.t];
+  const best = TYPES.map((x,i)=>({i, s:pairScore(m.t,i)})).sort((a,b)=>b.s-a.s).slice(0,2);
+  const hard = TYPES.map((x,i)=>({i, s:pairScore(m.t,i)})).sort((a,b)=>a.s-b.s).slice(0,2);
+  const chips = `<span class="badge ${E_CLASS[t.e]}">${t.e}型</span><span class="badge ${E_CLASS[t.e]}">${t.m}</span>`;
+  return `
+  <div class="card">
+    <h3>${m.name ? m.name : '这个人'}</h3>
+    ${chips}
+    <div class="type-name">${t.n}</div>
+    <div class="type-desc">${t.d}</div>
+  </div>
+  <div class="card tight">
+    <h3>怎么跟他相处</h3>
+    ${t.a.map((x,i)=>`<div class="adv"><span class="n">${i+1}</span><span>${x}</span></div>`).join('')}
+  </div>
+  <div class="note">${t.u}</div>
+  <div class="card tight">
+    <div class="sw-hd">长处 · 需要配合的地方</div>
+    <div class="sw-line"><b class="plus">+</b>${t.s[0]}</div>
+    <div class="sw-line"><b class="minus">·</b>${t.w[0]}</div>
+  </div>
+  <div class="card">
+    <h3>适合的职务</h3>
+    ${roleTop(m.t,3).map(x=>`<div class="role-row"><span class="rn">${x.r.n}</span><span class="rt">${roleWhy(m.t,x.r)}</span></div>`).join('')}
+    <div class="role-tip">${roleTop(m.t,1)[0].r.tip}</div>
+  </div>
+  <div class="copy-row">
+    <button class="copybtn" data-copy-single="1">复制给家长的一段话</button>
+    <button class="linkbtn" data-edit-single="1">查看 / 编辑</button>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <div class="kv"><span class="k">最合拍</span><span class="v">${best.map(b=>TYPES[b.i].n).join('、')}</span></div>
+    <div class="kv"><span class="k">最难合拍</span><span class="v">${hard.map(b=>TYPES[b.i].n).join('、')}</span></div>
+    ${opts && opts.inClass ? `<div class="kv"><span class="k">本班位置</span><span class="v">${opts.inClass}</span></div>` : ''}
+  </div>`;
+}
+
+/* ===== 内部说明页：12 型的分类依据 ===== */
+const ZODIAC = [
+  {s:'白羊', r:'3.21–4.19'}, {s:'金牛', r:'4.20–5.20'}, {s:'双子', r:'5.21–6.21'},
+  {s:'巨蟹', r:'6.22–7.22'}, {s:'狮子', r:'7.23–8.22'}, {s:'处女', r:'8.23–9.22'},
+  {s:'天秤', r:'9.23–10.23'}, {s:'天蝎', r:'10.24–11.22'}, {s:'射手', r:'11.23–12.21'},
+  {s:'摩羯', r:'12.22–1.19'}, {s:'水瓶', r:'1.20–2.18'}, {s:'双鱼', r:'2.19–3.20'}
+];
+const ELEM_CN = {'行动':'火','秩序':'土','思辨':'风','共情':'水'};
+const MODE_CN = {'开拓':'基本','守成':'固定','应变':'变动'};
+const ASPECT = [
+  {step:'0', name:'合相（同一型）', sc:85, why:'同一格，想法和节奏都像，解释成本最低，但容易一起钻牛角尖'},
+  {step:'2 / 10', name:'六合（相邻关注点）', sc:84, why:'关注点不同、节奏相同，能互相补位又不抢跑'},
+  {step:'4 / 8', name:'三合（同一关注点）', sc:92, why:'同一类人最省心，天然合拍，是分组里的主力搭配'},
+  {step:'6', name:'对宫（正对面）', sc:72, why:'互补但对立，放一起要么很好用，要么天天吵'},
+  {step:'1 / 11', name:'相邻一步', sc:66, why:'关注点不同又不同节奏，需要一点翻译'},
+  {step:'3 / 9', name:'刑（同一节奏）', sc:58, why:'同样急着主导或同样要守，最容易顶；这是冲突分的主要来源'},
+  {step:'5 / 7', name:'补十二', sc:55, why:'怎么都对不齐，班里最难处理的组合'}
+];
+function renderMap(){
+  const box = document.getElementById('mapOut');
+  if(!box) return;
+  let h = '';
+
+  h += '<div class="card">'
+    + '<h3>一句话结论</h3>'
+    + '<p class="mtext">12 型 = 4 个关注点 × 3 种节奏，正好是星座的「四元素 × 三模式」网格。12 型与 12 星座是一一对应，不是大致相似，也没有做任何错位或混合——这一层的用途只是保证这张表完整、互斥、好记。</p>'
+    + '</div>';
+
+  h += '<div class="card"><h3>第一维：四元素 → 关注点</h3>'
+    + '<table class="mtable"><tr><th>元素</th><th>关注点</th><th>含哪三型</th></tr>'
+    + ['行动','秩序','思辨','共情'].map(e=>{
+        const names = TYPES.filter(t=>t.e===e).map(t=>t.n).join('、');
+        return '<tr><td>' + ELEM_CN[e] + '</td><td>' + e + '</td><td>' + names + '</td></tr>';
+      }).join('')
+    + '</table>'
+    + '<p class="mtext">元素决定「他最先关注什么」：先做事、先立规矩、先想清楚、先看人。这一维是分组时最该看的一维——同关注点的人放一起最稳。</p>'
+    + '</div>';
+
+  h += '<div class="card"><h3>第二维：三模式 → 节奏</h3>'
+    + '<table class="mtable"><tr><th>模式</th><th>节奏</th><th>含哪四型</th></tr>'
+    + ['开拓','守成','应变'].map(m=>{
+        const names = TYPES.filter(t=>t.m===m).map(t=>t.n).join('、');
+        return '<tr><td>' + MODE_CN[m] + '</td><td>' + m + '</td><td>' + names + '</td></tr>';
+      }).join('')
+    + '</table>'
+    + '<p class="mtext">模式决定「他推进事情的方式」：起头、守住、还是随时改。这一维决定冲突——同节奏的人容易抢同一个位置。</p>'
+    + '</div>';
+
+  h += '<div class="card"><h3>12 型对照表</h3>'
+    + '<table class="mtable full"><tr><th>12 型</th><th>元素</th><th>模式</th><th>对应</th><th>生日区间</th></tr>'
+    + TYPES.map((t,i)=>'<tr><td><b>' + t.n + '</b></td><td>' + ELEM_CN[t.e] + '</td><td>' + MODE_CN[t.m] + '</td><td>'
+        + (ZODIAC[i] ? ZODIAC[i].s : '') + '</td><td class="mono">' + (ZODIAC[i] ? ZODIAC[i].r : '') + '</td></tr>').join('')
+    + '</table>'
+    + '<p class="mtext">顺序即白羊到双鱼，一格未跳。所以「风、土、水、火怎么分」的答案就是：元素定关注点，模式在每个关注点里再切三段。</p>'
+    + '</div>';
+
+  h += '<div class="card"><h3>没用上的第三维：阴阳</h3>'
+    + '<p class="mtext">星座还有一组两分：阳（火、风）6 个、阴（土、水）6 个，交替排列。这个维度在班级场景里没有可用的话术——老师没法拿「阳/阴」跟家长解释，也不改变搭配结论，所以 12 型只留两维，正好落在看得见的行为上。</p>'
+    + '</div>';
+
+  h += '<div class="card"><h3>配对分是怎么来的</h3>'
+    + '<p class="mtext">两个类型在 12 格里的距离，对应到七档分。所以「同关注点最合、同节奏最容易顶」不是另写的规则，而是分值本身的结构。</p>'
+    + '<table class="mtable"><tr><th>隔几步</th><th>关系</th><th>分值</th><th>含义</th></tr>'
+    + ASPECT.slice().sort((a,b)=>b.sc-a.sc).map(a=>'<tr><td class="mono">' + a.step + '</td><td>' + a.name + '</td><td class="mono">' + a.sc + '</td><td class="mwhy">' + a.why + '</td></tr>').join('')
+    + '</table>'
+    + '<p class="mtext">示例班里冲突 Top3 全是 55 分，就是最后一档。</p>'
+    + '</div>';
+
+  h += '<div class="card"><h3>对外口径（三条）</h3>'
+    + '<div class="adv"><span class="n">1</span><span>只讲「关注点 + 节奏」两个维度和行为描述，不使用元素、星座、宫位、相位这类词。</span></div>'
+    + '<div class="adv"><span class="n">2</span><span>不宣称测评效度。定位是沟通语言和排位参考，页脚必须保留「非心理测评、不作为评价依据」。</span></div>'
+    + '<div class="adv"><span class="n">3</span><span>进校场景只做教师个人工具，不做学校采购、不做学生画像、不生成书面评价。</span></div>'
+    + '</div>';
+
+  h += '<div class="card"><h3>上线前检查</h3>'
+    + '<p class="mtext">本页不挂任何入口：首页没有入口卡，报告页没有链接，分享长图不含本页内容。访问方式只有 <code>#map</code> 与长按页头品牌 1 秒。若对外投放需要彻底移除，删掉 <code>view-map</code> 这一段和 <code>renderMap</code> 函数即可，其余逻辑不依赖它。</p>'
+    + '</div>';
+
+  box.innerHTML = h;
+}
+
+function renderTypeDist(members){
+  const cnt = TYPES.map(()=>0);
+  members.forEach(m=>{ cnt[m.t] = (cnt[m.t]||0) + 1; });
+  const EO = {'行动':0,'秩序':1,'思辨':2,'共情':3};
+  const rows = TYPES.map((t,i)=>({t:t, i:i, n:cnt[i]})).filter(x=>x.n>0)
+    .sort((a,b)=> (EO[a.t.e]-EO[b.t.e]) || (b.n-a.n) || (a.i-b.i));
+  const dup = rows.filter(x=>x.n>1).length;
+  return '<div class="card">'
+    + '<h3>本班类型分布</h3>'
+    + '<div class="tdist">' + rows.map(x=>'<button class="tdist-item ' + E_CLASS[x.t.e] + '" data-gotype="' + x.i + '">'
+        + '<span>' + ELEM_ICON[x.t.e] + x.t.n + '</span><em>' + x.n + ' 人</em></button>').join('') + '</div>'
+    + '<div class="tdist-legend">'
+    +   ['行动','秩序','思辨','共情'].map(e=>'<span class="tl ' + E_CLASS[e] + '">' + ELEM_ICON[e] + e + '</span>').join('')
+    + '</div>'
+    + '<div class="hint">' + (dup ? '有 ' + dup + ' 类人不止一个，点进去看这一型在本班都有谁。' : '每一型各一人，点进去看这一型的相处要点。') + '</div>'
+    + '</div>';
+}
+function openTypeOf(i){
+  renderTypes('全部');
+  show('types');
+  setTimeout(()=>{
+    const el = document.querySelector('[data-ti="' + i + '"]');
+    if(el){ el.scrollIntoView({behavior:'smooth', block:'start'}); el.classList.add('flash'); setTimeout(()=>el.classList.remove('flash'), 1400); }
+  }, 60);
+}
+
+/* ===== 使用说明书 ===== */
+const HELP = [
+  {t:'30 秒上手', items:[
+    '首页 →「打开示例班」，不用填任何东西就能看到完整流程。',
+    '自己有名单就走「建一个班」：每行“姓名 + 生日”，粘贴进去点生成。',
+    '做完的班都存在这台设备上，下次打开首页直接点名字进去。'
+  ]},
+  {t:'我的班级（一师多班）', items:[
+    '首页顶部是班级列表，每行一个班，显示人数和最后更新时间，带「当前」标的是正在用的那个。',
+    '点整行切换班级；每个班的名单、班委、分组、话术都各存一份，互不影响。',
+    '「改名」就地改，回车保存、Esc 取消、点走也保存，最多 20 字。',
+    '「删除」要连点两次确认，4 秒不点自动取消。删掉当前班不会影响其他班。'
+  ]},
+  {t:'建一个班', items:[
+    '粘贴名单，格式“姓名 3-21”或“姓名 3月21日”，顺序随意。',
+    '识别不到生日的行会被跳过；少于 3 人、超过 60 人都会提示。',
+    '班级名可以随时改，改了报告标题和备份文件名会跟着变。'
+  ]},
+  {t:'单人性情卡', items:[
+    '首页「单人性情卡」只需一个生日，姓名可以不填。',
+    '卡上给：是哪一型、怎么跟他相处三条、长处与需要配合的地方、适合的三个职务，以及班里最合拍/最难合拍的类型。',
+    '底部「复制给家长的一段话」直接进剪贴板，页面上不显示正文。'
+  ]},
+  {t:'全班报告', items:[
+    '顶部是融洽度总分和一句判断，往下是「先处理的几对」——最容易互相消耗的组合，附一句怎么处理。',
+    '融洽度矩阵：点左侧姓名看单人卡；颜色越红越容易互相消耗。',
+    '本班类型分布：按四类关注点配色，点任意一型跳到该型说明并高亮，卡内列出本班同型的人。',
+    '班委任命：系统给一版建议，可换人、撤岗、加自定义岗、回到系统建议；每个岗会显示一条长处和一条需要配合的地方。'
+  ]},
+  {t:'分组怎么维护', items:[
+    '四套方案：和谐优先、少摩擦优先、性子均衡、随机参考，切着比一比再挑。',
+    '「每组」的加减号调人数，2–6 人，系统按实际人数均分，不会留一个人一组。',
+    '点任意人名可以换组、新建一组，或先看这个人的完整性情卡。',
+    '手动调过之后顶部会出现「已手动调整」，点「恢复这一版自动排布」可以退回算法方案。',
+    '每组人数、方案选择和手动调整都存本机，关掉再开还在。'
+  ]},
+  {t:'给家长的话', items:[
+    '三处话术（家长话术、两家说法、班级说明）默认不在页面上显示，点了直接复制，只弹一句“已复制”。',
+    '想先看看写了什么，点旁边的「查看 / 编辑」，在抽屉里改。',
+    '改完点「只保存」或「保存并复制」，之后复制用的就是你这一版；「恢复默认」可以退回系统原文。',
+    '自定义话术按人、按两人、按班级分别存，只在这台设备上。'
+  ]},
+  {t:'备份与恢复', items:[
+    '「编辑名单」页底部有备份区：可以“复制备份文本”或“导出 .json 文件”。',
+    '备份包含全部班级：名单、班委、任期与历届存档、每组人数、四套分组与手动调整、改过的话术。',
+    '恢复时粘贴文本或选文件，会覆盖当前同名记录、其他班合并进来，不会重复。',
+    '换手机、清缓存、换浏览器，都靠这份备份。'
+  ]},
+  {t:'12 型说明书', items:[
+    '入口在报告页「本班类型分布」：点任意一型进入，能看到这一型的相处方法、职务建议、合拍关系。',
+    '顶部可按行动、秩序、思辨、共情四类筛选。'
+  ]},
+  {t:'边界与隐私', items:[
+    '数据只存在这台设备的浏览器里，不上传、不注册、不需要登录。',
+    '类型由生日推算，是沟通用的说法，不是心理测评，不作为对学生的评价依据。',
+    '一个班最多 60 人；页面是竖屏手机版，横屏电脑上会居中显示。'
+  ]},
+  {t:'这一版还没做', items:[
+    '排座位：分组结果还不能一键落成行列座位，需要你自己排（已进待排期）。',
+    '云同步与多人协作：换设备只能靠备份文件。',
+    '硬约束：身高、视力、谁不能同桌这类条件还没进模型。'
+  ]}
+];
+function renderHelp(){
+  const box = document.getElementById('helpOut');
+  if(!box) return;
+  box.innerHTML = HELP.map((h,hi)=>'<div class="card help-card">'
+    + '<div class="help-hd"><span class="help-n">' + (hi+1) + '</span><b>' + h.t + '</b></div>'
+    + h.items.map(x=>'<div class="help-li"><i></i><span>' + x + '</span></div>').join('')
+    + '</div>').join('');
+}
+
+/* ===== 12 型说明书 ===== */
+let typesFilter = '全部';
+function renderTypes(f){
+  if(f) typesFilter = f;
+  const box = document.getElementById('typesOut');
+  if(!box) return;
+  const list = TYPES.map((t,i)=>({t:t, i:i})).filter(x=> typesFilter==='全部' || x.t.e === typesFilter);
+  box.innerHTML = list.map(({t,i})=>{
+    const best = TYPES.map((x,j)=>({j:j, s:pairScore(i,j)})).sort((a,b)=>b.s-a.s).slice(0,2);
+    const hard = TYPES.map((x,j)=>({j:j, s:pairScore(i,j)})).sort((a,b)=>a.s-b.s).slice(0,2);
+    const mates = (state.klass && state.klass.members || []).filter(m=>m.t===i);
+    return '<div class="card tcard" data-ti="' + i + '">'
+      + '<div class="tcard-hd"><b>' + t.n + '</b>'
+      + '<span class="badge ' + E_CLASS[t.e] + '">' + t.e + '型</span>'
+      + '<span class="badge ' + E_CLASS[t.e] + '">' + t.m + '</span></div>'
+      + '<div class="type-desc">' + t.d + '</div>'
+      + '<div class="tsec">怎么跟他相处</div>'
+      + t.a.map((x,k)=>'<div class="adv"><span class="n">' + (k+1) + '</span><span>' + x + '</span></div>').join('')
+      + '<div class="tsec">长处 · 需要配合的地方</div>'
+      + '<div class="sw-line"><b class="plus">+</b>' + t.s[0] + '</div>'
+      + '<div class="sw-line"><b class="minus">·</b>' + t.w[0] + '</div>'
+      + '<div class="tsec">适合的职务</div>'
+      + roleTop(i,3).map(x=>'<div class="role-row"><span class="rn">' + x.r.n + '</span><span class="rt">' + roleWhy(i, x.r) + '</span></div>').join('')
+      + '<div class="tsec">合不合拍</div>'
+      + '<div class="kv"><span class="k">最合拍</span><span class="v">' + best.map(b=>TYPES[b.j].n).join('、') + '</span></div>'
+      + '<div class="kv"><span class="k">最难合拍</span><span class="v">' + hard.map(b=>TYPES[b.j].n).join('、') + '</span></div>'
+      + (mates.length ? '<div class="kv"><span class="k">' + escapeHtml((state.klass && state.klass.name) || '本班') + ' 这类人</span><span class="v">' + mates.map(m=>escapeHtml(m.name)).join('、') + '</span></div>' : '')
+      + '<div class="role-tip">' + t.u + '</div>'
+      + '</div>';
+  }).join('');
+  [...document.querySelectorAll('#typeFilter button')].forEach(b=>{
+    b.classList.toggle('on', b.dataset.tf === typesFilter);
+  });
+}
+const slotEl = document.getElementById('resumeSlot');
+slotEl.addEventListener('click', (e)=>{
+  const op = e.target.closest('[data-openclass]');
+  if(op){ switchClass(op.dataset.openclass); return; }
+  const rn = e.target.closest('[data-rename]');
+  if(rn){ startRename(rn.dataset.rename); return; }
+  const dl = e.target.closest('[data-delclass]');
+  if(dl){
+    const id = dl.dataset.delclass;
+    if(delPending === id){ delPending = null; deleteClass(id); return; }
+    delPending = id;
+    renderClassList();
+    setTimeout(()=>{ if(delPending === id){ delPending = null; renderClassList(); } }, 4000);
+    return;
+  }
+  if(e.target.closest('#clNew')){ newClassDraft(); return; }
+});
+document.getElementById('typeFilter').onclick = (e)=>{
+  const b = e.target.closest('button'); if(!b) return;
+  renderTypes(b.dataset.tf);
+};
+
+/* ========== 渲染：报告 ========== */
+function renderResult(){
+  const k = state.klass;
+  const members = k.members;
+  const pairs = buildMatrix(members);
+  const score = overallScore(pairs);
+  const tops = conflictTop(pairs, 3);
+  const med = mediatorOf(members, pairs);
+  const bands = {good:0,mid:0,bad:0};
+  pairs.forEach(p=>bands[bandColor(p.s)]++);
+  const color = bandColor(score)==='good'?'#4C8C6B':(bandColor(score)==='mid'?'#C99733':'#B8513F');
+  const circ = 2*Math.PI*40;
+
+  const head = `
+    <h2>${escapeHtml(k.name)}</h2>
+    <p style="margin-bottom:16px">${members.length} 人 ｜ 共 ${pairs.length} 对组合 ｜ 生成于 ${today()}</p>`;
+
+  let body = `
+  <div class="card">
+    <div class="score-wrap">
+      <div class="ring">
+        <svg width="98" height="98">
+          <circle cx="49" cy="49" r="40" fill="none" stroke="#EFEAE1" stroke-width="9"></circle>
+          <circle cx="49" cy="49" r="40" fill="none" stroke="${color}" stroke-width="9"
+            stroke-dasharray="${circ}" stroke-dashoffset="${circ*(1-score/100)}" stroke-linecap="round"></circle>
+        </svg>
+        <div class="num"><b>${score}</b><i>融洽度</i></div>
+      </div>
+      <div><div class="verdict">${verdictOf(score)}</div></div>
+    </div>
+    <div class="legend">
+      <span><i style="background:#4C8C6B"></i>顺畅 ${bands.good} 对</span>
+      <span><i style="background:#D8A94A"></i>可磨合 ${bands.mid} 对</span>
+      <span><i style="background:#B8513F"></i>易摩擦 ${bands.bad} 对</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>先处理的几对</h3>
+    ${tops.map(p=>`
+      <div class="pair">
+        <span class="who">${escapeHtml(members[p.i].name)}<em>${TYPES[members[p.i].t].n}</em></span>
+        <span style="color:#C4BCB1">×</span>
+        <span class="who">${escapeHtml(members[p.j].name)}<em>${TYPES[members[p.j].t].n}</em></span>
+        <span class="sc" style="color:#B8513F">${p.s}</span>
+      </div>
+      <div class="pair-tip">${pairAdvice(p.s, TYPES[members[p.i].t], TYPES[members[p.j].t])}
+        <span class="pair-btns"><button class="copybtn tiny" data-copy-pair="${p.i},${p.j}">复制两家怎么说</button><button class="linkbtn" data-edit-pair="${p.i},${p.j}">查看 / 编辑</button></span></div>`).join('')}
+  </div>
+
+  <div class="card">
+    <h3>可以当润滑剂的人</h3>
+    <div style="display:flex;align-items:center;gap:12px">
+      <div style="width:42px;height:42px;border-radius:13px;background:var(--accent-soft);color:var(--accent);
+        display:flex;align-items:center;justify-content:center;font-family:'Noto Serif SC',serif;font-weight:700">
+        ${escapeHtml(med.member.name.slice(0,1))}</div>
+      <div>
+        <div style="font-size:15px;font-weight:500">${escapeHtml(med.member.name)} · ${TYPES[med.member.t].n}</div>
+        <div style="font-size:12.5px;color:var(--sub)">跟班里人的平均分 ${med.score}，适合放在两个组之间传话</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>全班关系矩阵</h3>
+    <div class="matrix-scroll">${matrixTable(members, pairs)}</div>
+    <div class="mlegend">
+      <span class="ml"><i style="background:var(--good)"></i>84 分以上 · 顺畅</span>
+      <span class="ml"><i style="background:#D8A94A"></i>66–72 · 一般</span>
+      <span class="ml"><i style="background:var(--bad)"></i>55–58 · 容易消耗</span>
+    </div>
+    <div class="mnote">
+      <b>分数高</b>：两人是同一类关注点或节奏互补，说话不用翻译，适合结对、同桌、同组。<br>
+      <b>分数中等</b>：倾向不同但能接住，需要一开始把分工说清楚，否则容易各干各的。<br>
+      <b>分数低</b>：同一节奏互相抢位置，谁都想主导或谁都不肯动，容易互相消耗。尽量错开；必须在一起时，中间放一个会传话的人。<br>
+      <span class="mnote-f">点左侧姓名可看单人卡。</span>
+    </div>
+  </div>
+
+  ${renderTypeDist(members)}
+
+  <div id="dutyBox">${renderDutyCard()}</div>
+
+  <div class="card">
+    <h3>分组方案</h3>
+    <div class="tabs tabs-scroll" id="planTabs"></div>
+    <div id="planBox"></div>
+  </div>
+
+  <button class="btn" id="toPoster">生成分享长图</button>
+  <div class="btn-row"><button class="btn ghost" id="toEdit">编辑名单</button></div>
+  <div class="btn-row"><button class="btn ghost" id="toTalk">复制班级说明（发给搭班老师）</button></div>
+  <div class="btn-row"><button class="btn ghost" id="toTalkEdit">查看 / 编辑班级说明</button></div>
+  <div class="foot">
+    趣味参考，非心理测评，不作为对学生的评价依据。<br>
+    数据只存在本机浏览器，关掉页面即失效。
+  </div>`;
+
+  document.getElementById('rHead').innerHTML = head;
+  document.getElementById('rBody').innerHTML = body;
+  renderPlan(state.activePlan || 0);
+  document.getElementById('planTabs').onclick = (e=>{
+    const b = e.target.closest('button'); if(!b) return;
+    renderPlan(Number(b.dataset.plan));
+    saveK();
+    b.scrollIntoView({behavior:'smooth', block:'nearest', inline:'center'});
+  });
+  document.getElementById('planBox').onclick = (e=>{
+    const sz = e.target.closest('[data-size]');
+    if(sz){ setGroupSize(Number(sz.dataset.size)); return; }
+    const rs = e.target.closest('[data-reset-plan]');
+    if(rs){ resetPlan(state.activePlan || 0); return; }
+    const ch = e.target.closest('[data-plan-chip]');
+    if(ch){
+      const p = ch.dataset.planChip.split(',').map(Number);
+      openMove(state.activePlan || 0, p[0], p[1]);
+      return;
+    }
+  });
+  document.getElementById('rBody').onclick = (e=>{
+    const dp = e.target.closest('[data-duty-pick]');
+    if(dp){ openPick(Number(dp.dataset.dutyPick)); return; }
+    const dd = e.target.closest('[data-duty-del]');
+    if(dd){ ensureRoles(); state.roles.splice(Number(dd.dataset.dutyDel),1); saveK(); refreshDuty(); return; }
+    const dr = e.target.closest('[data-duty-reset]');
+    if(dr){ state.roles = null; saveK(); refreshDuty(); return; }
+    const da = e.target.closest('[data-duty-add]');
+    if(da){ openNewRole(); return; }
+    const dar = e.target.closest('[data-duty-archive]');
+    if(dar){ archiveTerm(); return; }
+    const dh = e.target.closest('[data-duty-history]');
+    if(dh){ openHistory(); return; }
+    const gt = e.target.closest('[data-gotype]');
+    if(gt){ openTypeOf(Number(gt.dataset.gotype)); return; }
+    const ep = e.target.closest('[data-edit-pair]');
+    if(ep){
+      const ij2 = ep.dataset.editPair.split(',').map(Number);
+      const a2 = members[ij2[0]], b2 = members[ij2[1]];
+      openTalk('pair:' + a2.name + '|' + b2.name, a2.name + ' 与 ' + b2.name + ' 两位家长', pairTalk(a2, b2));
+      return;
+    }
+    const cp = e.target.closest('[data-copy-pair]');
+    if(cp){
+      const ij = cp.dataset.copyPair.split(',').map(Number);
+      const a1 = members[ij[0]], b1 = members[ij[1]];
+      copyText(talkGet('pair:' + a1.name + '|' + b1.name, pairTalk(a1, b1)), '两家的说法已复制');
+      return;
+    }
+    const chip = e.target.closest('[data-member]');
+    const row = e.target.closest('[data-row]');
+    const who = chip || row;
+    if(!who) return;
+    const idx = Number(who.dataset.member || who.dataset.row);
+    openSingle(state.klass.members[idx], idx);
+  });
+  document.getElementById('toPoster').addEventListener('click', makePoster);
+  document.getElementById('toEdit').addEventListener('click', ()=>{ renderEdit(); show('edit'); });
+  document.getElementById('toTalk').addEventListener('click', ()=>copyText(talkGet('class', classTalk()), '班级说明已复制'));
+  document.getElementById('toTalkEdit').addEventListener('click', ()=>openTalk('class', '班级说明（发给搭班老师）', classTalk()));
+}
+
+function matrixTable(members, pairs){
+  const sc = {};
+  pairs.forEach(p=>{ sc[p.i+'-'+p.j]=p.s; sc[p.j+'-'+p.i]=p.s; });
+  let html = '<table class="matrix"><tr><th class="rowh"></th>';
+  members.forEach(m=>{ html += `<th>${escapeHtml(m.name.slice(0,1))}</th>`; });
+  html += '</tr>';
+  members.forEach((m,i)=>{
+    html += `<tr><th class="rowh" data-row="${i}">${escapeHtml(m.name)}</th>`;
+    members.forEach((n,j)=>{
+      if(i===j){ html += '<td class="diag">—</td>'; return; }
+      const s = sc[i+'-'+j];
+      const cls = s>=80?'m-good':(s>=60?'m-mid':'m-bad');
+      html += `<td class="${cls}">${s}</td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</table>';
+  return html;
+}
+
+const PLANS = [
+  {id:'A', name:'和谐优先', desc:'组内两两关系加起来最高，整体最顺'},
+  {id:'B', name:'少摩擦优先', desc:'先把最难相处的几对拆开，组里最差的一对也不难看'},
+  {id:'C', name:'性子均衡', desc:'行动 / 秩序 / 思辨 / 共情四类摊匀，谁都不扎堆'},
+  {id:'D', name:'随机参考', desc:'没有倾向的随机一版，用来对照着挑'}
+];
+function planMinWorst(members, size){
+  const n = members.length;
+  if(n<3) return [members.slice()];
+  const simulate = n>40 ? 700 : 1600;
+  const sizes = groupSizes(n, size);
+  let best=null, bestKey=-1;
+  for(let t=0;t<simulate;t++){
+    const arr = members.slice();
+    for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const tmp=arr[i];arr[i]=arr[j];arr[j]=tmp; }
+    const groups = splitBy(arr, sizes);
+    let minP = 101, sum = 0;
+    groups.forEach(g=>{
+      if(g.length<2){ minP = Math.min(minP, 100); return; }
+      for(let a=0;a<g.length;a++) for(let b=a+1;b<g.length;b++){
+        const sc = pairScore(g[a].t, g[b].t);
+        if(sc < minP) minP = sc;
+        sum += sc;
+      }
+    });
+    const key = minP*1000 + sum;
+    if(key>bestKey){ bestKey=key; best=groups; }
+  }
+  return best;
+}
+function planRandom(members, size){
+  const arr = members.slice();
+  for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const tmp=arr[i];arr[i]=arr[j];arr[j]=tmp; }
+  return splitBy(arr, groupSizes(arr.length, size));
+}
+function buildPlan(id, size){
+  const ms = state.klass.members;
+  if(id==='A') return planBest(ms, size);
+  if(id==='B') return planMinWorst(ms, size);
+  if(id==='C') return planBalance(ms, size);
+  return planRandom(ms, size);
+}
+
+let moveCtx = null;
+function planAt(i){
+  if(!state.plans || !state.plans[i]){
+    if(!state.plans) state.plans = [];
+    state.plans[i] = {id: PLANS[i].id, groups: [], adj:false};
+  }
+  return state.plans[i];
+}
+function openMove(pi, gi, mi){
+  const groups = planAt(pi).groups;
+  const m = groups[gi] && groups[gi][mi];
+  if(!m) return;
+  moveCtx = {pi:pi, gi:gi, mi:mi};
+  document.getElementById('pickTitle').textContent = m.name + ' · ' + TYPES[m.t].n;
+  document.getElementById('pickSub').textContent = '现在在第 ' + (gi+1) + ' 组，换到哪一组';
+  let html = groups.map((g,i)=>'<button class="pick-item' + (i===gi?' on':'') + '" data-move="' + i + '">'
+    + '<span>第 ' + (i+1) + ' 组</span><em>' + g.length + ' 人</em></button>').join('');
+  html += '<button class="pick-item" data-move="-2"><span>新建一组，放到最后</span></button>';
+  html += '<button class="pick-item" data-moveview="1"><span>先看看这个人的完整性情卡</span></button>';
+  document.getElementById('pickBody').innerHTML = html;
+  document.getElementById('pickMask').classList.add('on');
+}
+function doMove(to){
+  if(!moveCtx) return;
+  const groups = planAt(moveCtx.pi).groups;
+  const gi = moveCtx.gi, mi = moveCtx.mi;
+  const m = groups[gi] && groups[gi][mi];
+  if(!m) return;
+  groups[gi].splice(mi, 1);
+  if(to === -2) groups.push([m]);
+  else if(groups[to]) groups[to].push(m);
+  if(!groups[gi].length) groups.splice(gi, 1);
+  planAt(moveCtx.pi).adj = true;
+  const pi = moveCtx.pi;
+  moveCtx = null;
+  closeMask(); renderPlan(pi); saveK();
+  toast('换好了，组内分数和理由已重算');
+}
+function setGroupSize(delta){
+  const cur = state.groupSize || 3;
+  const next = Math.max(2, Math.min(6, cur + delta));
+  if(next === cur) return;
+  state.groupSize = next;
+  rebuildPlan();
+  renderPlan(state.activePlan || 0);
+  saveK();
+}
+function resetPlan(pi){
+  state.groupSize = state.groupSize || 3;
+  planAt(pi).groups = buildPlan(PLANS[pi].id, state.groupSize);
+  planAt(pi).adj = false;
+  renderPlan(pi); saveK();
+  toast('已按当前人数重新排布');
+}
+function renderPlanTabs(){
+  const el = document.getElementById('planTabs');
+  if(!el) return;
+  const cur = state.activePlan || 0;
+  el.innerHTML = PLANS.map((p,i)=>'<button class="' + (i===cur?'on':'') + '" data-plan="' + i + '">'
+    + String.fromCharCode(65+i) + ' · ' + p.name + '</button>').join('');
+}
+function renderPlan(which){
+  state.activePlan = which;
+  const p = PLANS[which] || PLANS[0];
+  const groups = planAt(which).groups;
+  const size = state.groupSize || 3;
+  const adj = !!planAt(which).adj;
+  renderPlanTabs();
+  let html = '<div class="size-bar">'
+    + '<span class="sb-label">每组</span>'
+    + '<button class="sb-btn" data-size="-1"' + (size<=2?' disabled':'') + '>\u2212</button>'
+    + '<b class="sb-num">' + size + '</b>'
+    + '<button class="sb-btn" data-size="1"' + (size>=6?' disabled':'') + '>\uff0b</button>'
+    + '<span class="sb-hint">共 ' + groups.length + ' 组 ｜ ' + state.klass.members.length + ' 人</span>'
+    + '</div>'
+    + '<div class="plan-note">' + p.desc + '</div>';
+  if(adj){
+    html += '<div class="adj-line">已手动调整 <button data-reset-plan="1">恢复这一版自动排布</button></div>';
+  }
+  groups.forEach((g,gi)=>{
+    html += '<div class="group">'
+      + '<div class="gh"><b>第 ' + (gi+1) + ' 组</b><span>组内均分 ' + groupScore(g) + '</span></div>'
+      + '<div class="chips">' + g.map((m,mi)=>'<span class="chip" data-plan-chip="' + gi + ',' + mi + '">'
+          + escapeHtml(m.name) + '<em>' + TYPES[m.t].n + '</em></span>').join('') + '</div>'
+      + '<div class="why">' + groupWhy(g) + '</div>'
+      + '</div>';
+  });
+  html += '<div class="hint">四版都是同一批人的不同排法，可以来回切着比，选最顺手的一版。点人名能换组；实际排座还要看视力、身高、课堂纪律，这里只提供人群搭配建议。</div>';
+  document.getElementById('planBox').innerHTML = html;
+}
+
+/* ========== 分享长图 ========== */
+function makePoster(){
+  const k = state.klass, members = k.members;
+  const pairs = buildMatrix(members);
+  const score = overallScore(pairs);
+  const tops = conflictTop(pairs, 3);
+  const pi = state.activePlan || 0;
+  const groups = (planAt(pi) || {}).groups || [];
+  const planName = (PLANS[pi] || PLANS[0]).name;
+  const cab = dutyList().map(d=>({n:d.n, m:dutyMember(d)})).filter(d=>d.m).slice(0,8);
+  const W = 750;
+  const nameLines = groups.map(g=>{
+    const t = g.map(m=>m.name).join('、');
+    return Math.max(1, Math.ceil(t.length / 19));
+  });
+  const groupH = nameLines.reduce((a,b)=>a+50+b*28, 0);
+  const H = 480 + tops.length*44 + 96 + cab.length*36 + 190 + groupH + 170;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  x.fillStyle = '#F7F5F1'; x.fillRect(0,0,W,H);
+  x.fillStyle = '#FFFFFF'; roundRect(x, 40, 40, W-80, H-80, 28); x.fill();
+
+  x.fillStyle = '#A69C8F'; x.font = '500 22px "Noto Sans SC", sans-serif';
+  x.fillText('班配 · 班级搭配报告', 84, 108);
+  x.fillStyle = '#1F1D1A'; x.font = '900 44px "Noto Serif SC", serif';
+  x.fillText(k.name, 84, 168);
+
+  x.fillStyle = '#726B63'; x.font = '400 22px "Noto Sans SC", sans-serif';
+  x.fillText(members.length + ' 人 ｜ ' + today(), 84, 206);
+
+  const col = score>=80?'#4C8C6B':(score>=60?'#C99733':'#B8513F');
+  x.fillStyle = col; x.font = '900 96px "Noto Serif SC", serif';
+  x.fillText(String(score), 84, 320);
+  const scoreW = x.measureText(String(score)).width;
+  x.fillStyle = '#726B63'; x.font = '400 22px "Noto Sans SC", sans-serif';
+  x.fillText('融洽度', 84 + scoreW + 16, 320);
+
+  x.fillStyle = '#3E3A35'; x.font = '400 23px "Noto Sans SC", sans-serif';
+  wrapText(x, verdictOf(score), 84, 366, W-140, 36);
+
+  let y = 490;
+  x.fillStyle = '#1F1D1A'; x.font = '700 26px "Noto Serif SC", serif';
+  x.fillText('先处理的几对', 84, y); y += 48;
+  tops.forEach(p=>{
+    x.fillStyle = '#1F1D1A'; x.font = '500 24px "Noto Sans SC", sans-serif';
+    x.fillText(members[p.i].name + ' × ' + members[p.j].name, 84, y);
+    x.fillStyle = '#B8513F'; x.font = '700 26px "Noto Serif SC", serif';
+    x.fillText(String(p.s), W-140, y);
+    y += 44;
+  });
+  x.fillStyle = '#726B63'; x.font = '400 20px "Noto Sans SC", sans-serif';
+  x.fillText('这几对别直接对接同一件事，中间放一个传话的人。', 84, y + 6);
+
+  y += 62;
+  x.fillStyle = '#1F1D1A'; x.font = '700 26px "Noto Serif SC", serif';
+  x.fillText('班委建议', 84, y); y += 44;
+  cab.forEach(cb=>{
+    x.fillStyle = '#5C554C'; x.font = '500 21px "Noto Sans SC", sans-serif';
+    x.fillText(cb.n, 84, y);
+    x.fillStyle = '#1F1D1A'; x.font = '500 23px "Noto Sans SC", sans-serif';
+    x.fillText(cb.m.name, 216, y);
+    x.fillStyle = '#9A9288'; x.font = '400 19px "Noto Sans SC", sans-serif';
+    x.fillText(TYPES[cb.m.t].n, W-200, y);
+    y += 36;
+  });
+  x.fillStyle = '#726B63'; x.font = '400 20px "Noto Sans SC", sans-serif';
+  x.fillText('职务按班级实际情况维护，最终由班主任定。', 84, y + 4);
+
+  y += 62;
+  x.fillStyle = '#1F1D1A'; x.font = '700 26px "Noto Serif SC", serif';
+  x.fillText('分组方案 · ' + planName, 84, y); y += 44;
+  groups.forEach((g,gi)=>{
+    x.fillStyle = '#726B63'; x.font = '500 21px "Noto Sans SC", sans-serif';
+    x.fillText('第 ' + (gi+1) + ' 组', 84, y);
+    x.fillStyle = '#1F1D1A'; x.font = '500 23px "Noto Sans SC", sans-serif';
+    wrapText(x, g.map(m=>m.name).join('、'), 190, y, W-190-84, 28);
+    y += nameLines[gi]*28;
+    x.fillStyle = '#9A9288'; x.font = '400 20px "Noto Sans SC", sans-serif';
+    x.fillText('组内均分 ' + groupScore(g) + ' ｜ ' + g.length + ' 人', 190, y);
+    y += 50;
+  });
+
+  x.fillStyle = '#9A9288'; x.font = '400 19px "Noto Sans SC", sans-serif';
+  x.fillText('趣味参考，非心理测评，不作为对学生的评价依据', 84, H-88);
+
+  document.getElementById('posterImg').src = c.toDataURL('image/png');
+  show('poster');
+}
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath();
+}
+function wrapText(ctx,text,x,y,maxW,lh){
+  let line='', yy=y;
+  for(const ch of text){
+    if(ctx.measureText(line+ch).width > maxW){ ctx.fillText(line,x,yy); line=ch; yy+=lh; }
+    else line += ch;
+  }
+  if(line) ctx.fillText(line,x,yy);
+}
+
+/* ========== 交互与路由 ========== */
+const state = { klass:null, plans:null, roles:null, term:null, history:[], groupSize:3, activePlan:0, classes:[], curId:null };
+const VIEWS = ['home','help','types','single','class','result','poster','edit','map'];
+let current = 'home';
+
+function show(v){
+  current = v;
+  VIEWS.forEach(k=>document.getElementById('view-'+k).classList.toggle('on', k===v));
+  document.getElementById('backBtn').classList.toggle('on', v!=='home');
+  document.getElementById('mark').textContent = v==='home' ? 'M0 版' : 'M0';
+  window.scrollTo({top:0,behavior:'instant'});
+  history.replaceState(null,'','#'+v);
+}
+let brandTimer = null;
+const brandEl = document.querySelector('header .brand');
+if(brandEl){
+  brandEl.addEventListener('pointerdown', ()=>{ brandTimer = setTimeout(()=>{ renderMap(); show('map'); }, 800); });
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>brandEl.addEventListener(ev, ()=>{ clearTimeout(brandTimer); }));
+}
+document.getElementById('backBtn').onclick = ()=>{
+  if(current==='types'||current==='map'||current==='help') { show('home'); }
+  else if(current==='single'||current==='class'||current==='edit') { show(state.klass?'result':'home'); }
+  else if(current==='poster') show('result');
+  else show('home');
+};
+document.querySelectorAll('[data-go]').forEach(el=>{
+  el.addEventListener('click',()=>{
+    if(el.dataset.go === 'types') renderTypes('全部');
+    if(el.dataset.go === 'help') renderHelp();
+    show(el.dataset.go);
+  });
+});
+
+function parseBirth(str){
+  if(!str) return null;
+  const s = str.replace(/\s/g,'').replace(/[年月]/g,'-').replace(/[日号]/g,'');
+  const m = s.match(/(\d{1,2})[-./](\d{1,2})/);
+  if(!m) return null;
+  const mm = Number(m[1]), dd = Number(m[2]);
+  if(mm<1||mm>12||dd<1||dd>31) return null;
+  return {m:mm, d:dd};
+}
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function today(){
+  const d = new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('on');
+  clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('on'), 2200);
+}
+
+  /* ===== 本机记忆：名单刷新不丢 ===== */
+const KL_KEY = 'banpei.classes.v2';
+const LS_KEY = 'tongpin.klass.v1';
+function classSnapshot(){
+  if(!state.klass) return null;
+  return {
+    name: state.klass.name,
+    members: state.klass.members.map(m=>({name:m.name, m:m.m, d:m.d})),
+    roles: state.roles || null,
+    term: state.term || null,
+    history: state.history || [],
+    groupSize: state.groupSize || 3,
+    activePlan: state.activePlan || 0,
+    planAdj: (state.plans||[]).map(p=>!!p.adj),
+    plans: (state.plans||[]).reduce((acc,p)=>{ acc[p.id] = p.groups.map(g=>g.map(m=>m.name)); return acc; },{}),
+    updatedAt: Date.now()
+  };
+}
+function persistClasses(){
+  try{ localStorage.setItem(KL_KEY, JSON.stringify({cur: state.curId, list: state.classes})); }catch(e){}
+}
+function saveK(){
+  if(state.klass){
+    if(!state.curId) state.curId = 'c' + Date.now();
+    const rec = {id: state.curId, data: classSnapshot()};
+    const k = state.classes.findIndex(c=>c.id === state.curId);
+    if(k >= 0) state.classes[k] = rec; else state.classes.push(rec);
+  }
+  persistClasses();
+}
+function loadLegacy(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(!raw) return null;
+    const o = JSON.parse(raw);
+    if(!o || !Array.isArray(o.members) || o.members.length < 3) return null;
+    if(!Array.isArray(o.roles)) o.roles = null;
+    if(!Array.isArray(o.history)) o.history = [];
+    o.groupSize = o.groupSize || 3;
+    return o;
+  }catch(e){ return null; }
+}
+function applyRecord(rec){
+  const d = (rec && rec.data) || {};
+  const members = [];
+  (d.members || []).forEach(m=>{
+    const nm = String((m && m.name) || '').trim();
+    const mm = Number(m && m.m), dd = Number(m && m.d);
+    if(!nm || !(mm>=1&&mm<=12) || !(dd>=1&&dd<=31)) return;
+    members.push({name:nm, m:mm, d:dd, t:signIndex(mm,dd)});
+  });
+  if(members.length < 3) return false;
+  state.klass = {name: d.name || '我的班', members};
+  state.roles = Array.isArray(d.roles) ? d.roles.filter(r=>r&&r.n).map(r=>({n:String(r.n), who:String(r.who||'')})) : null;
+  state.term = d.term || termLabel();
+  state.history = Array.isArray(d.history) ? d.history.slice(0,60) : [];
+  state.groupSize = Math.max(2, Math.min(6, Number(d.groupSize) || 3));
+  rebuildPlan();
+  const mapNames = (mx)=>{
+    if(!Array.isArray(mx)) return null;
+    const out = [];
+    mx.forEach(g=>{
+      const arr = [];
+      (Array.isArray(g) ? g : []).forEach(nm=>{
+        const hit = state.klass.members.filter(x=>x.name===nm)[0];
+        if(hit && arr.indexOf(hit) < 0) arr.push(hit);
+      });
+      if(arr.length) out.push(arr);
+    });
+    return out.length ? out : null;
+  };
+  if(d.plans && typeof d.plans === 'object'){
+    state.plans.forEach((p,i)=>{
+      const g = mapNames(d.plans[p.id]);
+      if(g) p.groups = g;
+      p.adj = !!(d.planAdj && d.planAdj[i]);
+    });
+  }
+  state.activePlan = Math.min(PLANS.length-1, Math.max(0, Number(d.activePlan) || 0));
+  return true;
+}
+function loadAll(){
+  let raw = null;
+  try{ raw = JSON.parse(localStorage.getItem(KL_KEY) || 'null'); }catch(e){ raw = null; }
+  if(raw && Array.isArray(raw.list)){
+    state.classes = raw.list.filter(c=>c && c.id && c.data);
+    state.curId = raw.cur || (state.classes[0] && state.classes[0].id) || null;
+    return;
+  }
+  const old = loadLegacy();
+  if(old){
+    const rec = {id:'c' + Date.now(), data: old};
+    rec.data.updatedAt = Date.now();
+    state.classes = [rec];
+    state.curId = rec.id;
+    persistClasses();
+  }
+}
+function switchClass(id){
+  if(state.klass) saveK();
+  const rec = state.classes.filter(c=>c.id === id)[0];
+  if(!rec) return;
+  if(applyRecord(rec)){
+    state.curId = id;
+    persistClasses();
+    renderResult(); show('result');
+  }
+}
+let delPending = null;
+function deleteClass(id){
+  const rec = state.classes.filter(c=>c.id === id)[0];
+  if(!rec) return;
+  state.classes = state.classes.filter(c=>c.id !== id);
+  if(state.curId === id){
+    state.curId = null; state.klass = null; state.plans = null; state.roles = null;
+    state.history = []; state.activePlan = 0;
+  }
+  persistClasses();
+  renderClassList();
+  toast('已删除「' + ((rec.data && rec.data.name) || '班级') + '」');
+}
+function newClassDraft(){
+  if(state.klass) saveK();
+  state.curId = null; state.klass = null; state.plans = null; state.roles = null;
+  state.history = []; state.activePlan = 0; state.groupSize = 3; state.term = termLabel();
+  document.getElementById('cName').value = '';
+  document.getElementById('cList').value = '';
+  show('class');
+}
+function fmtDay(ts){
+  if(!ts) return '—';
+  const d = new Date(ts);
+  return (d.getMonth()+1) + '月' + d.getDate() + '日';
+}
+function renderClassList(){
+  const slot = document.getElementById('resumeSlot');
+  if(!slot) return;
+  if(!state.classes.length){
+    slot.innerHTML = '<div class="cl-empty">还没有班级。下面「建一个班」开始，之后所有班都会列在这里。</div>';
+    return;
+  }
+  slot.innerHTML = '<div class="cl-hd">我的班级 · ' + state.classes.length + ' 个</div>'
+    + state.classes.map(c=>{
+        const d = c.data || {};
+        const n = (d.members || []).length;
+        const cur = c.id === state.curId;
+        return '<div class="cl-row' + (cur?' cur':'') + '">'
+          + '<div class="cl-main" data-openclass="' + c.id + '">'
+          +   '<b>' + escapeHtml(d.name || '未命名班级') + (cur?'<span class="cl-now">当前</span>':'') + '</b>'
+          +   '<em>' + n + ' 人 · 更新于 ' + fmtDay(d.updatedAt) + '</em>'
+          + '</div>'
+          + '<button class="cl-btn" data-rename="' + c.id + '">改名</button>'
+          + '<button class="cl-btn' + (delPending===c.id?' warn':'') + '" data-delclass="' + c.id + '">'
+          +   (delPending===c.id ? '确认删除' : '删除') + '</button>'
+          + '</div>';
+      }).join('')
+    + '<button class="cl-new" id="clNew">＋ 新建一个班</button>';
+}
+function resumeCard(){ renderClassList(); }
+function startRename(id){
+  const row = document.querySelector('[data-openclass="' + id + '"]');
+  if(!row) return;
+  const rec = state.classes.filter(c=>c.id === id)[0];
+  const cur = (rec && rec.data && rec.data.name) || '';
+  row.innerHTML = '<input class="cl-input" id="clInput" value="' + escapeHtml(cur).replace(/"/g,'&quot;') + '" maxlength="20">';
+  const inp = document.getElementById('clInput');
+  inp.focus(); inp.select();
+  let done = false;
+  const commit = (ok)=>{
+    if(done) return; done = true;
+    if(ok) renameClass(id, inp.value);
+    else renderClassList();
+  };
+  inp.addEventListener('keydown', (e)=>{
+    if(e.key === 'Enter') commit(true);
+    else if(e.key === 'Escape') commit(false);
+  });
+  inp.addEventListener('blur', ()=>commit(true));
+}
+function renameClass(id, name){
+  const nm = String(name || '').trim();
+  if(!nm){ renderClassList(); return; }
+  if(BANNED.some(w=>nm.includes(w))){ toast('班级名里别写星座、运势'); renderClassList(); return; }
+  const rec = state.classes.filter(c=>c.id === id)[0];
+  if(!rec) return;
+  rec.data.name = nm;
+  if(id === state.curId && state.klass) state.klass.name = nm;
+  saveK(); renderClassList();
+  toast('名字改好了：' + nm);
+}
+
+function rebuildPlan(){
+  const size = state.groupSize || 3;
+  state.plans = PLANS.map(p=>({id:p.id, groups: buildPlan(p.id, size), adj:false}));
+}
+
+/* ===== 编辑名单 ===== */
+let editBuf = [];
+function paintEdit(){
+  const box = document.getElementById('editBox');
+  box.innerHTML = editBuf.length ? editBuf.map((r,i)=>
+    '<div class="erow" data-i="'+i+'">'
+    + '<input class="en" type="text" value="'+escapeHtml(r.name)+'" placeholder="姓名">'
+    + '<input class="eb" type="text" value="'+escapeHtml(r.birth)+'" placeholder="3-21">'
+    + '<button class="edel" data-del="'+i+'" title="删除这一行">\u00d7</button></div>'
+  ).join('') : '<div style="padding:10px 0;color:var(--muted);font-size:13px">名单是空的，先添加一个人。</div>';
+}
+function renderEdit(){
+  const nameEl = document.getElementById('eClassName');
+  if(nameEl) nameEl.value = state.klass ? state.klass.name : '';
+  editBuf = state.klass ? state.klass.members.map(m=>({name:m.name, birth:m.m+'-'+m.d})) : [];
+  paintEdit();
+}
+document.getElementById('editBox').oninput = (e)=>{
+  const row = e.target.closest('.erow'); if(!row) return;
+  const i = Number(row.dataset.i); if(!editBuf[i]) return;
+  if(e.target.classList.contains('en')) editBuf[i].name = e.target.value;
+  else if(e.target.classList.contains('eb')) editBuf[i].birth = e.target.value;
+};
+document.getElementById('editBox').onclick = (e)=>{
+  const b = e.target.closest('[data-del]'); if(!b) return;
+  editBuf.splice(Number(b.dataset.del),1); paintEdit();
+};
+document.getElementById('eAdd').onclick = ()=>{
+  editBuf.push({name:'', birth:''}); paintEdit();
+  const ins = document.querySelectorAll('#editBox .en');
+  if(ins.length) ins[ins.length-1].focus();
+};
+function backupData(){
+  if(state.klass) saveK();
+  const k = state.klass || {name:'', members:[]};
+  return {
+    app: '班配', v: 2, savedAt: new Date().toISOString(),
+    name: k.name,
+    members: k.members.map(m=>({name:m.name, m:m.m, d:m.d})),
+    roles: state.roles || null,
+    term: state.term || null,
+    history: state.history || [],
+    groupSize: state.groupSize || 3,
+    activePlan: state.activePlan || 0,
+    planAdj: (state.plans||[]).map(p=>!!p.adj),
+    plans: (state.plans||[]).reduce((acc,p)=>{ acc[p.id] = p.groups.map(g=>g.map(m=>m.name)); return acc; },{}),
+    talks: talkStore(),
+    classes: state.classes,
+    curClass: state.curId
+  };
+}
+function backupFileName(){
+  const n = String((state.klass && state.klass.name) || '班级').replace(/[\\/:*?"<>|\s]/g,'');
+  return '班配备份_' + n + '_' + today() + '.json';
+}
+document.getElementById('eExport').onclick = ()=>{
+  if(!state.klass){ toast('还没有班级'); return; }
+  copyText(JSON.stringify(backupData()), '备份已复制，粘到备忘录或发给自己存着');
+};
+document.getElementById('eDownload').onclick = ()=>{
+  if(!state.klass){ toast('还没有班级'); return; }
+  const txt = JSON.stringify(backupData(), null, 1);
+  try{
+    const blob = new Blob([txt], {type:'application/json;charset=utf-8'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = backupFileName();
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url), 4000);
+    toast('已导出备份文件，去浏览器的下载目录找');
+  }catch(e){
+    copyText(txt, '这台设备不让下载文件，已改成复制备份文本');
+  }
+};
+function importBackup(raw){
+  const txt = String(raw || '').trim();
+  if(!txt){ toast('先把备份粘贴进来'); return false; }
+  let o;
+  try{ o = JSON.parse(txt); }
+  catch(e){
+    const i = txt.indexOf('{'), j = txt.lastIndexOf('}');
+    if(i>=0 && j>i){ try{ o = JSON.parse(txt.slice(i, j+1)); }catch(e2){ o = null; } }
+    if(!o){ toast('这段不是完整的备份，检查一下有没有漏粘'); return false; }
+  }
+  if(!o || !Array.isArray(o.members) || o.members.length < 3){ toast('备份里没有可用的名单'); return false; }
+  const members = [];
+  o.members.forEach(m=>{
+    const nm = String((m && m.name) || '').trim();
+    const mm = Number(m && m.m), dd = Number(m && m.d);
+    if(!nm || !(mm>=1&&mm<=12) || !(dd>=1&&dd<=31)) return;
+    members.push({name:nm, m:mm, d:dd, t:signIndex(mm,dd)});
+  });
+  if(members.length < 3){ toast('备份里有效的人不到 3 个'); return false; }
+
+  const newId = 'c' + Date.now();
+  state.curId = newId;
+  state.klass = {name: o.name || '我的班', members};
+  state.roles = Array.isArray(o.roles)
+    ? o.roles.filter(r=>r && r.n).map(r=>({n:String(r.n), who:String(r.who||'')}))
+    : null;
+  state.term = o.term || termLabel();
+  state.history = Array.isArray(o.history) ? o.history.slice(0, 60) : [];
+  state.groupSize = Math.max(2, Math.min(6, Number(o.groupSize) || 3));
+  rebuildPlan();
+
+  const mapNames = (mx)=>{
+    if(!Array.isArray(mx)) return null;
+    const out = [];
+    mx.forEach(g=>{
+      const arr = [];
+      (Array.isArray(g) ? g : []).forEach(nm=>{
+        const hit = state.klass.members.filter(x=>x.name===nm)[0];
+        if(hit && arr.indexOf(hit)<0) arr.push(hit);
+      });
+      if(arr.length) out.push(arr);
+    });
+    return out.length ? out : null;
+  };
+  if(o.plans && typeof o.plans === 'object'){
+    state.plans.forEach((p,i)=>{
+      const g = mapNames(o.plans[p.id]);
+      if(g) p.groups = g;
+      p.adj = !!(o.planAdj && o.planAdj[i]);
+    });
+  }
+  state.activePlan = Math.min(PLANS.length-1, Math.max(0, Number(o.activePlan) || 0));
+  if(Array.isArray(o.classes) && o.classes.length){
+    const extra = o.classes.filter(c=>c && c.id && c.data && c.id !== o.curClass);
+    if(extra.length){
+      extra.forEach(c=>{ const hit = state.classes.filter(x=>x.id === c.id)[0]; if(!hit) state.classes.push(c); });
+    }
+    toast('备份里的 ' + o.classes.length + ' 个班已并入「我的班级」');
+  }
+  if(o.talks && typeof o.talks === 'object'){
+    try{ localStorage.setItem(TALK_KEY, JSON.stringify(o.talks)); }catch(e){}
+  }
+  saveK(); resumeCard(); renderResult(); show('result');
+  const head = o.v >= 2 ? '已恢复班级、班委、存档与分组' : '已按备份恢复名单';
+  toast(head + '（' + members.length + ' 人）');
+  return true;
+}
+document.getElementById('eImportGo').onclick = ()=>{
+  importBackup(document.getElementById('eImport').value);
+};
+document.getElementById('eFile').onchange = (e)=>{
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+  const rd = new FileReader();
+  rd.onload = ()=>{ importBackup(String(rd.result||'')); };
+  rd.onerror = ()=>{ toast('这个文件读不出来，换个文件试试'); };
+  rd.readAsText(f);
+  e.target.value = '';
+};
+document.getElementById('eSave').onclick = ()=>{
+  if(!state.klass){ toast('还没有班级'); return; }
+  const newName = (document.getElementById('eClassName').value || '').trim();
+  if(newName && newName !== state.klass.name){
+    if(BANNED.some(w=>newName.includes(w))){ toast('班级名里别写星座、运势'); return; }
+    state.klass.name = newName;
+  }
+  const members = []; let bad = 0;
+  editBuf.forEach(r=>{
+    const nm = (r.name||'').trim();
+    if(!nm && !(r.birth||'').trim()) return;
+    if(!nm){ bad++; return; }
+    let b = parseBirth(r.birth);
+    if(!b){ bad++; b = {m:6, d:15}; }
+    members.push({name:nm, m:b.m, d:b.d, t:signIndex(b.m,b.d)});
+  });
+  if(members.length < 3){ toast('至少要有 3 个人才能分组'); return; }
+  if(members.length > 60){ toast('M0 版最多 60 人'); return; }
+  state.klass = {name: state.klass.name, members};
+  rebuildPlan(); saveK(); resumeCard(); renderResult(); show('result');
+  if(bad) toast(bad+' 处生日没看懂，先按 6-15 占位');
+};
+
+/* ===== 班委任命：可编辑维护 ===== */
+function autoDuty(){
+  const members = state.klass ? state.klass.members : [];
+  return cabinet(members).map(c=>({n:c.r.n, who:members[c.i].name}));
+}
+function dutyList(){
+  if(state.roles && state.roles.length) return state.roles;
+  return autoDuty();
+}
+function dutyMember(d){
+  const members = state.klass ? state.klass.members : [];
+  const i = members.findIndex(m=>m.name===d.who);
+  return i>=0 ? members[i] : null;
+}
+function ensureRoles(){
+  if(!state.roles || !state.roles.length){
+    state.roles = autoDuty().map(d=>({n:d.n, who:d.who}));
+  }
+}
+function pickAdv(m, why){
+  const list = TYPES[m.t].s;
+  for(let i=0;i<list.length;i++){
+    if(String(why||'').indexOf(list[i].slice(0,3)) < 0) return list[i];
+  }
+  return list[0];
+}
+function renderDutyCard(){
+  const list = dutyList();
+  const auto = !(state.roles && state.roles.length);
+  const rows = list.map((d,k)=>{
+    const m = dutyMember(d);
+    const role = ROLES.filter(r=>r.n===d.n)[0];
+    const why = m ? (role ? roleWhy(m.t, role) : '按你指定的人选')
+      : (d.who ? '这个人已不在名单里，点一下重选' : '还没指定人，点一下选');
+    return '<div class="duty-row">'
+      + '<span class="duty-n">' + escapeHtml(d.n) + '</span>'
+      + '<span class="duty-b">'
+      +   '<button class="who-btn' + (m?'':' miss') + '" data-duty-pick="' + k + '">'
+      +     (m ? escapeHtml(m.name) + ' · ' + TYPES[m.t].n : '未指定') + '</button>'
+      +   '<span class="why"><span class="ld">' + loadLabel(ROLE_LOAD[d.n]||1) + '</span>' + why + '</span>'
+      +   (m ? '<span class="sw-line"><b class="plus">+</b>' + pickAdv(m, why) + '</span>'
+             + '<span class="sw-line"><b class="minus">·</b>' + TYPES[m.t].w[0] + '</span>' : '')
+      + '</span>'
+      + '<button class="duty-del" data-duty-del="' + k + '" title="不设这个职务">\u00d7</button>'
+      + '</div>';
+  }).join('');
+  const term = state.term || termLabel();
+  const totalLoad = list.reduce((a,d)=>a + (ROLE_LOAD[d.n]||1), 0);
+  const cnt = {};
+  list.forEach(d=>{ if(d.who) cnt[d.who] = (cnt[d.who]||0) + 1; });
+  const dup = Object.keys(cnt).filter(n=>cnt[n]>1);
+  const dupLine = dup.length
+    ? '<div class="dup-line">' + dup.map(n=>escapeHtml(n) + ' 同时担任 ' + cnt[n] + ' 个职务').join('；') + '，看看是不是要分给两个人</div>'
+    : '';
+  return '<div class="card">'
+    + '<h3>班委任命 <span class="duty-tag' + (auto?'':' edit') + '">' + (auto?'系统建议':'已手动调整') + '</span></h3>'
+    + '<div class="duty-term">' + escapeHtml(term) + ' ｜ ' + list.length + ' 个职务 ｜ 工作量共 ' + (Math.round(totalLoad*10)/10) + ' 分</div>'
+    + rows + dupLine
+    + '<div class="role-tip">点姓名换人，点右边的 × 撤掉这个职务。任命和名单一起存在本机，刷新不丢。</div>'
+    + '<div class="duty-actions">'
+    +   '<button class="mini-btn" data-duty-add="1">加一个职务</button>'
+    +   '<button class="mini-btn" data-duty-archive="1">存档本届</button>'
+    +   '<button class="mini-btn" data-duty-history="1">历届 ' + ((state.history||[]).length) + '</button>'
+    +   (auto ? '' : '<button class="mini-btn" data-duty-reset="1">回到系统建议</button>')
+    + '</div></div>';
+}
+function refreshDuty(){
+  const el = document.getElementById('dutyBox');
+  if(el) el.innerHTML = renderDutyCard();
+}
+function archiveTerm(){
+  if(!state.klass){ toast('还没有班级'); return; }
+  const list = dutyList();
+  if(!list.length){ toast('还没有任命'); return; }
+  state.history = state.history || [];
+  state.history.unshift({term: state.term || termLabel(), date: today(),
+    roles: list.map(d=>({n:d.n, who:d.who}))});
+  state.roles = null;
+  state.term = nextTerm(state.term || termLabel());
+  saveK(); refreshDuty();
+  toast('已存档，进入新一届：' + state.term);
+}
+function openHistory(){
+  const hs = state.history || [];
+  document.getElementById('pickTitle').textContent = '历届任命';
+  document.getElementById('pickSub').textContent = hs.length ? '点一届可以载入回来接着改' : '还没有存档，先点「存档本届」';
+  document.getElementById('pickBody').innerHTML = hs.length
+    ? hs.map((h,i)=>'<button class="pick-item" data-hist="' + i + '">'
+        + '<span>' + escapeHtml(h.term)
+        + '<em style="display:block;margin-top:4px">' + h.date + ' · ' + h.roles.length + ' 个职务 · 班长 '
+        + escapeHtml((h.roles[0] && h.roles[0].who) || '—') + '</em></span></button>').join('')
+    : '<div class="why">还没有存档。</div>';
+  document.getElementById('pickMask').classList.add('on');
+}
+let pickCtx = {k:0, mode:'member'};
+function closeMask(){ document.getElementById('pickMask').classList.remove('on'); }
+function openPick(k){
+  pickCtx = {k:k};
+  const d = dutyList()[k];
+  if(!d){ return; }
+  const members = state.klass.members;
+  document.getElementById('pickTitle').textContent = d.n;
+  document.getElementById('pickSub').textContent = '选一个人来担任，也可以先空着';
+  document.getElementById('pickBody').innerHTML =
+    members.map((m,i)=>'<button class="pick-item' + (m.name===d.who?' on':'') + '" data-pick="' + i + '">'
+      + '<span>' + escapeHtml(m.name) + '</span><em>' + TYPES[m.t].n + '</em></button>').join('')
+    + '<button class="pick-item" data-pick="-1"><span>空着，暂不设这个职务</span></button>';
+  document.getElementById('pickMask').classList.add('on');
+}
+function openNewRole(){
+  pickCtx = {k:-1};
+  document.getElementById('pickTitle').textContent = '加一个职务';
+  document.getElementById('pickSub').textContent = '写上班里实际有的岗位，比如电教委员、图书管理员';
+  document.getElementById('pickBody').innerHTML =
+    '<div style="padding:4px 0 10px"><input type="text" id="newRoleName" placeholder="例如：电教委员"></div>'
+    + '<button class="btn" id="newRoleOk">添加</button>';
+  document.getElementById('pickMask').classList.add('on');
+  setTimeout(()=>{ const el=document.getElementById('newRoleName'); if(el) el.focus(); }, 120);
+}
+document.getElementById('pickClose').onclick = closeMask;
+document.getElementById('pickMask').onclick = (e)=>{ if(e.target.id==='pickMask') closeMask(); };
+document.getElementById('pickBody').onclick = (e)=>{
+  if(e.target.closest('#newRoleOk')){
+    const v = (document.getElementById('newRoleName').value||'').trim();
+    if(!v){ toast('先写个职务名'); return; }
+    ensureRoles();
+    state.roles.push({n:v, who:''});
+    saveK(); refreshDuty(); closeMask();
+    openPick(state.roles.length - 1);
+    return;
+  }
+  const mv = e.target.closest('[data-move]');
+  if(mv){ doMove(Number(mv.dataset.move)); return; }
+  if(e.target.closest('[data-moveview]')){
+    const ctx = moveCtx;
+    if(ctx){
+      const groups = (state.plans[ctx.pi] || {}).groups || [];
+      const m = groups[ctx.gi] && groups[ctx.gi][ctx.mi];
+      closeMask();
+      if(m) openSingle(m, state.klass.members.indexOf(m));
+    }
+    return;
+  }
+  const hb = e.target.closest('[data-hist]');
+  if(hb){
+    const h = (state.history||[])[Number(hb.dataset.hist)];
+    if(h){ state.roles = h.roles.map(r=>({n:r.n, who:r.who})); state.term = h.term; saveK(); refreshDuty(); }
+    closeMask();
+    return;
+  }
+  const b = e.target.closest('[data-pick]');
+  if(!b) return;
+  const i = Number(b.dataset.pick);
+  ensureRoles();
+  if(i < 0){ state.roles.splice(pickCtx.k,1); }
+  else { state.roles[pickCtx.k].who = state.klass.members[i].name; }
+  saveK(); refreshDuty(); closeMask();
+};
+
+/* ===== 话术：默认不展示，仅复制；可查看/编辑并保存在本机 ===== */
+const TALK_KEY = 'banpei.talks.v1';
+let talkCtx = null;
+function talkStore(){
+  try{ return JSON.parse(localStorage.getItem(TALK_KEY) || '{}') || {}; }catch(e){ return {}; }
+}
+function talkGet(key, def){
+  const s = talkStore();
+  const v = s[key];
+  return (typeof v === 'string' && v.trim()) ? v : def;
+}
+function talkSet(key, txt){
+  const s = talkStore();
+  if(txt && txt.trim()) s[key] = txt; else delete s[key];
+  try{ localStorage.setItem(TALK_KEY, JSON.stringify(s)); }catch(e){}
+}
+function openTalk(key, title, def){
+  talkCtx = {key:key, def:def};
+  document.getElementById('talkTitle').textContent = title;
+  document.getElementById('talkText').value = talkGet(key, def);
+  const custom = talkStore()[key];
+  document.getElementById('talkState').textContent = custom ? '当前用的是你改过的版本（存在这台设备上）' : '当前是系统生成的默认版本';
+  document.getElementById('talkMask').classList.add('on');
+}
+function closeTalk(){
+  document.getElementById('talkMask').classList.remove('on');
+  talkCtx = null;
+}
+document.getElementById('talkClose').onclick = closeTalk;
+document.getElementById('talkSave').onclick = ()=>{
+  if(!talkCtx) return;
+  talkSet(talkCtx.key, document.getElementById('talkText').value);
+  document.getElementById('talkState').textContent = '已保存到本机，之后复制用的就是这版';
+  toast('这版话术已存在本机');
+};
+document.getElementById('talkSaveCopy').onclick = ()=>{
+  if(!talkCtx) return;
+  const txt = document.getElementById('talkText').value;
+  talkSet(talkCtx.key, txt);
+  copyText(txt, '已保存并复制，去粘贴吧');
+  closeTalk();
+};
+document.getElementById('talkDefault').onclick = ()=>{
+  if(!talkCtx) return;
+  document.getElementById('talkText').value = talkCtx.def;
+  document.getElementById('talkState').textContent = '已填回默认版本，点「只保存」才会覆盖你改过的内容';
+};
+
+/* ===== 复制与话术生成 ===== */
+function copyText(txt, okMsg){
+  const done = ()=>toast(okMsg || '已复制，去粘贴吧');
+  const fallback = ()=>{
+    const ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position='fixed'; ta.style.top='0'; ta.style.opacity='0';
+    document.body.appendChild(ta);
+    ta.focus(); ta.select();
+    try{ document.execCommand('copy'); done(); }
+    catch(e){ toast('这台设备不让复制，长按手动选吧'); }
+    document.body.removeChild(ta);
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(fallback);
+  } else fallback();
+}
+function parentTalk(m){
+  const t = TYPES[m.t];
+  const n = m.name || '孩子';
+  return n + '家长您好，我是班主任。这学期我留意了' + n + '在班里的情况：' + t.d
+    + '这不是缺点，是我们配合起来就能转顺的地方。想请家里配合两件事：'
+    + t.a[0] + t.a[1] + '有情况随时找我。';
+}
+function pairTalk(a, b){
+  const ta = TYPES[a.t], tb = TYPES[b.t];
+  return a.name + '家长、' + b.name + '家长您好。两个孩子我都带着，都没问题，只是节奏不太一样：'
+    + a.name + '这边' + ta.d + b.name + '这边' + tb.d
+    + '接下来分组和座位我会把他们稍微错开，中间放一位能传话的同学。'
+    + '这段时间请别在同一天都跟孩子谈成绩，容易一起顶上来。';
+}
+function classTalk(){
+  const k = state.klass; if(!k) return '';
+  const members = k.members;
+  const pairs = buildMatrix(members);
+  const score = overallScore(pairs);
+  const tops = conflictTop(pairs, 2);
+  const med = mediatorOf(members, pairs);
+  const cab = dutyList().map(d=>({n:d.n, m:dutyMember(d)})).filter(d=>d.m).slice(0,4);
+  let s = k.name + ' 班级搭配说明（' + today() + '）\n';
+  const vtxt = score>=80 ? '整体顺畅' : (score>=60 ? '多数搭配能跑通，个别组合要留意' : '摩擦偏多，需要主动错开');
+  s += '全班 ' + members.length + ' 人，整体融洽度 ' + score + ' 分，' + vtxt + '\n';
+  if(tops.length){
+    s += '重点留意：' + tops.map(p=>members[p.i].name + ' 与 ' + members[p.j].name + '（' + p.s + ' 分）').join('；') + '\n';
+  }
+  s += '适合传话的人：' + med.member.name + '\n';
+  s += '班委：' + cab.map(c=>c.n + ' ' + c.m.name).join('、') + '\n';
+  s += '数据只在本机浏览器，未上传。';
+  return s;
+}
+
+/* 单人卡 */
+document.getElementById('sGo').onclick = ()=>{
+  const name = document.getElementById('sName').value.trim();
+  const b = parseBirth(document.getElementById('sBirth').value);
+  if(!b){ toast('生日填成 3-21 这样的格式'); return; }
+  const m = {name:name||'这个人', m:b.m, d:b.d, t:signIndex(b.m,b.d)};
+  lastSingle = m;
+  document.getElementById('sOut').innerHTML = renderSingle(m);
+};
+document.getElementById('sOut').onclick = (e)=>{
+  const ed = e.target.closest('[data-edit-single]');
+  if(ed){
+    if(!lastSingle){ toast('先生成一张性情卡'); return; }
+    const key = 'parent:' + (lastSingle.name || '');
+    openTalk(key, '给 ' + (lastSingle.name || '孩子') + ' 家长的话', parentTalk(lastSingle));
+    return;
+  }
+  if(!e.target.closest('[data-copy-single]')) return;
+  if(!lastSingle){ toast('先生成一张性情卡'); return; }
+  const k2 = 'parent:' + (lastSingle.name || '');
+  copyText(talkGet(k2, parentTalk(lastSingle)), '给家长的话已复制');
+};
+document.getElementById('sName').addEventListener('input',e=>{
+  const v = e.target.value;
+  if(BANNED.some(w=>v.includes(w))) { toast('这里不写星座、运势这类词'); e.target.value = v.replace(new RegExp(BANNED.join('|'),'g'),''); }
+});
+let lastSingle = null;
+function openSingle(member, idx){
+  lastSingle = member;
+  state.klass && (state.klass.members[idx]._idx = idx);
+  const others = state.klass ? state.klass.members.filter(x=>x!==member) : [];
+  let hint = '';
+  if(others.length){
+    const scored = others.map(o=>({o, s:pairScore(member.t,o.t)})).sort((a,b)=>b.s-a.s);
+    hint = '班里最合得来：'+scored.slice(0,2).map(x=>x.o.name).join('、');
+  }
+  document.getElementById('sOut').innerHTML = '';
+  document.getElementById('sName').value = member.name;
+  document.getElementById('sBirth').value = member.m+'-'+member.d;
+  document.getElementById('sOut').innerHTML = renderSingle(member, {inClass: hint});
+  show('single');
+}
+
+/* 建班 */
+document.getElementById('cName').addEventListener('input',e=>{
+  const v = e.target.value;
+  const hit = BANNED.find(w=>v.includes(w));
+  const hint = document.getElementById('cNameHint');
+  if(hit){
+    hint.textContent = '这里不写星座、运势这类词，建议直接用班号。';
+    hint.style.color = '#B8513F';
+  }else{
+    hint.textContent = '出现在报告和分享图上。';
+    hint.style.color = '';
+  }
+});
+const DEMO = [
+  ['王梓涵','3-21'],['李明远','5-8'],['张一诺','6-12'],['刘思彤','7-5'],
+  ['陈昊宇','8-3'],['赵婧怡','9-14'],['孙悦','10-2'],['周子墨','11-11'],
+  ['吴雨桐','12-20'],['郑凯文','1-9'],['冯乐言','2-4'],['何佳宁','2-26']
+];
+document.getElementById('cDemo').onclick = ()=>{
+  document.getElementById('cName').value = '初二（4）班';
+  document.getElementById('cList').value = DEMO.map(d=>d[0]+' '+d[1]).join('\n');
+  toast('示例名单已填入');
+};
+document.getElementById('cGo').onclick = ()=>{
+  const name = document.getElementById('cName').value.trim() || '未命名班级';
+  if(BANNED.some(w=>name.includes(w))){ toast('班级名里别写星座、运势'); return; }
+  const lines = document.getElementById('cList').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  const members = [];
+  lines.forEach(l=>{
+    const parts = l.split(/[\s,，\t]+/);
+    const clean = l.replace(/\d{4}\s*[-./年]\s*/g,'');
+    const bm = clean.match(/(\d{1,2})\s*[-./月]\s*(\d{1,2})/);
+    const birth = bm ? parseBirth(bm[1]+'-'+bm[2]) : null;
+    if(!birth) return;
+    const nm = parts[0].replace(/[\d\-./月日]/g,'').trim() || ('学生'+(members.length+1));
+    members.push({name: nm, m: birth.m, d: birth.d, t: signIndex(birth.m, birth.d)});
+  });
+  if(members.length < 3){ toast('至少要有 3 个能识别生日的人'); return; }
+  if(members.length > 60){ toast('M0 版最多 60 人'); return; }
+  state.klass = {name, members};
+  state.curId = 'c' + Date.now();
+  state.roles = null; state.history = []; state.term = termLabel();
+  state.groupSize = 3; state.activePlan = 0;
+  rebuildPlan(); saveK(); resumeCard();
+  renderResult();
+  show('result');
+};
+document.getElementById('demoEntry').onclick = ()=>{
+  document.getElementById('cName').value = '初二（4）班';
+  document.getElementById('cList').value = DEMO.map(d=>d[0]+' '+d[1]).join('\n');
+  document.getElementById('cGo').click();
+};
+
+/* 启动：读取本机所有班级，打开上次那个 */
+(function(){
+  loadAll();
+  const rec = state.classes.filter(c=>c.id === state.curId)[0];
+  if(rec && applyRecord(rec)){ state.curId = rec.id; }
+  if(!state.term) state.term = termLabel();
+  renderClassList();
+})();
+
+/* 首屏若无 hash 则回首页 */
+window.addEventListener('hashchange', ()=>{
+  const h = location.hash.slice(1);
+  if(VIEWS.includes(h) && h!=='result' && h!=='poster'){
+    if(h === 'map') renderMap();
+    if(h === 'help') renderHelp();
+    show(h);
+  }
+});
+if(location.hash && VIEWS.includes(location.hash.slice(1)) && location.hash.slice(1)!=='result' && location.hash.slice(1)!=='poster'){
+  if(location.hash.slice(1) === 'map') renderMap();
+  show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>
