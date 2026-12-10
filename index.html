@@ -350,6 +350,7 @@
   .glyphrow{display:flex;align-items:center;gap:10px;margin-top:10px}
   .glyphrow span{font-size:12px;color:var(--sub);white-space:nowrap}
   .glyphrow .set-inp{width:76px;text-align:center;font-family:"Noto Serif SC",serif;font-size:16px;padding:7px 6px}
+  .glyphrow em{font-style:normal;font-size:10.5px;color:#9A9288;line-height:1.5}
   .set-reset{border:none;background:none;color:#9A9288;font-size:11px;font-family:inherit;cursor:pointer;
     padding:0;margin-top:10px;text-decoration:underline;text-underline-offset:3px}
   .set-reset:hover{color:var(--ink)}
@@ -764,8 +765,9 @@
         <div class="set-lb">品牌标识</div>
         <div class="logopick" id="logoPick"></div>
         <div class="set-1col glyphrow">
-          <span>印章用字</span>
+          <span>自定义字</span>
           <input class="set-inp" id="pGlyph" maxlength="1" placeholder="配">
+          <em>对应最后一款「自定义」，改动即自动选用</em>
         </div>
       </div>
       <button class="set-reset" id="setReset">恢复默认外观</button>
@@ -1673,24 +1675,22 @@ const LOGO_DEFS = {
     + '<path d="M17 12h11.6l-2.9 4.2 2.9 4.2H17z" fill="#fff"/>'},
   star: {label: '星芒', inner:
     '<path d="M20 11c.9 5.6 3.4 8.1 9 9-5.6.9-8.1 3.4-9 9-.9-5.6-3.4-8.1-9-9 5.6-.9 8.1-3.4 9-9z" fill="#fff"/>'},
-  pencil: {label: '铅笔', inner:
-    '<g transform="rotate(-45 20 20)">'
-    + '<rect x="17.3" y="8.2" width="5.4" height="14" rx="1.3" fill="#fff"/>'
-    + '<path d="M17.3 22.2h5.4L20 28.2z" fill="#fff" opacity=".55"/>'
-    + '<rect x="17.3" y="8.2" width="5.4" height="3.2" rx="1.3" fill="#fff" opacity=".5"/></g>'},
   fit: {label: '咬合', inner:
     '<rect x="9.6" y="9.6" width="12.6" height="12.6" rx="3.4" fill="#fff"/>'
     + '<rect x="17.8" y="17.8" width="12.6" height="12.6" rx="3.4" fill="none" stroke="#fff" stroke-width="2.3"'
-    + ' opacity=".8"/>'}
+    + ' opacity=".8"/>'},
+  custom: {label: '自定义', inner: ''}
 };
-function sealInner(){
-  const g = String(prefs.glyph || '配').slice(0,1);
+function textMark(ch){
+  const g = String(ch || '配').slice(0,1);
   const esc = g.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   return '<text x="20" y="28.6" text-anchor="middle" font-family="Noto Serif SC,serif" font-size="23"'
     + ' font-weight="700" fill="#fff">' + esc + '</text>';
 }
 function logoInner(key){
-  return key === 'seal' ? sealInner() : (LOGO_DEFS[key] || LOGO_DEFS.seat).inner;
+  if(key === 'custom') return textMark(prefs.glyph);
+  if(key === 'seal') return textMark('配');
+  return (LOGO_DEFS[key] || LOGO_DEFS.seat).inner;
 }
 function logoMarkup(key, cls){
   const d = LOGO_DEFS[key] || LOGO_DEFS.seat;
@@ -1762,7 +1762,10 @@ const bindSetInput = (id, key, transform)=>{
     let v = el.value;
     if(transform) v = transform(v);
     prefs[key] = v;
-    if(id === 'pGlyph'){ rebuildLogoPick(); }
+    if(id === 'pGlyph'){
+      if(String(prefs.glyph||'').trim()) prefs.logo = 'custom';
+      rebuildLogoPick();
+    }
     savePrefs();
   });
 };
